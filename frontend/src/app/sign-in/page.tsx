@@ -3,24 +3,18 @@
 // Generated screens hold state and handle events, which a server component
 // cannot do. Next.js renders on the server unless a module says otherwise.
 
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React from "react";
 
 import * as UI from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
+import { setSessionToken } from "@/lib/api";
+import { api } from "@/api/client";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { Button, Card, CardContent, Input, Label, Tabs } = UI;
 
 // Shelfmark: sign in / create account. Signed-out visitors see only this page.
-const REGISTERED = [
-  "marta.oyelaran@fastmail.com",
-  "jonas.bergqvist@posteo.net",
-  "ruth.adeyemi@hey.com",
-];
-
 const SPINES = [
   { title: "The Nickel Boys", author: "Colson Whitehead", read: true, h: 132, w: 30 },
   { title: "Piranesi", author: "Susanna Clarke", read: true, h: 116, w: 24 },
@@ -63,7 +57,7 @@ export default function Screen() {
     setFormError(null);
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     if (busy || done) return;
     const addr = email.trim();
@@ -79,21 +73,54 @@ export default function Screen() {
 
     setFormError(null);
     setErrors(next);
-    if (next.email) { if (emailRef.current) emailRef.current.focus(); return; }
-    if (next.password) { if (passwordRef.current) passwordRef.current.focus(); return; }
+    if (next.email) {
+      if (emailRef.current) emailRef.current.focus();
+      return;
+    }
+    if (next.password) {
+      if (passwordRef.current) passwordRef.current.focus();
+      return;
+    }
 
     setStatus("submitting");
-    later(() => {
-      const known = REGISTERED.indexOf(addr.toLowerCase()) !== -1;
-      if (mode === "register" && known) {
+
+    if (mode === "register") {
+      try {
+        const { data, error, response } = await api.POST("/auth/register", {
+          body: { email: addr, password },
+        });
+        if (error) {
+          setStatus("idle");
+          if (response && response.status === 409) {
+            setFormError({
+              kind: "taken",
+              text:
+                error.error ||
+                "That email already has a Shelfmark account. Sign in with it instead.",
+            });
+          } else {
+            setFormError({
+              kind: "validation",
+              text: error.error || "Enter a valid email and a password to create your account.",
+            });
+          }
+          return;
+        }
+        setSessionToken(data.token);
+        setStatus("success");
+        later(() => navigate("shelves"), 900);
+      } catch {
         setStatus("idle");
         setFormError({
-          kind: "taken",
-          text: "That email already has a Shelfmark account. Sign in with it instead.",
+          kind: "error",
+          text: "Something went wrong creating your account. Try again.",
         });
-        return;
       }
-      if (mode === "signin" && password.length < 8) {
+      return;
+    }
+
+    later(() => {
+      if (password.length < 8) {
         setStatus("idle");
         setFormError({
           kind: "credentials",
@@ -141,7 +168,9 @@ export default function Screen() {
           <p style={{ fontFamily: brand.fontHeading, fontSize: "21px", lineHeight: 1.2 }}>
             Shelfmark
           </p>
-          <p style={{ fontSize: "13px", color: muted }}>A private bookshelf, one reader per account</p>
+          <p style={{ fontSize: "13px", color: muted }}>
+            A private bookshelf, one reader per account
+          </p>
         </div>
       </header>
 
@@ -151,7 +180,11 @@ export default function Screen() {
             className="sm-rise mb-6 flex items-start gap-3 px-3 py-3"
             style={{ border: "1px solid " + line, borderRadius: "6px", backgroundColor: tint }}
           >
-            <Icons.Clock aria-hidden="true" className="h-4 w-4 mt-1 shrink-0" style={{ color: muted }} />
+            <Icons.Clock
+              aria-hidden="true"
+              className="h-4 w-4 mt-1 shrink-0"
+              style={{ color: muted }}
+            />
             <p style={{ fontSize: "14px", lineHeight: 1.5 }} className="flex-1">
               Your last session passed its 7 day expiry, so you were signed out. Sign in again and
               your shelves open where you left them.
@@ -180,7 +213,10 @@ export default function Screen() {
             >
               Every book you finish, on a shelf you made.
             </h1>
-            <p className="mt-4" style={{ fontSize: "16px", lineHeight: 1.6, color: muted, maxWidth: "46ch" }}>
+            <p
+              className="mt-4"
+              style={{ fontSize: "16px", lineHeight: 1.6, color: muted, maxWidth: "46ch" }}
+            >
               Shelves, titles, authors and whether you got to the end. Nothing is shared, nothing is
               recommended to you, and only you can open your collection.
             </p>
@@ -200,8 +236,15 @@ export default function Screen() {
               <CardContent className="p-6">
                 {done ? (
                   <div className="sm-rise py-6 text-center" role="status">
-                    <Icons.CheckCircle aria-hidden="true" className="mx-auto h-6 w-6" style={{ color: fg }} />
-                    <h2 className="mt-3" style={{ fontFamily: brand.fontHeading, fontSize: "21px" }}>
+                    <Icons.CheckCircle
+                      aria-hidden="true"
+                      className="mx-auto h-6 w-6"
+                      style={{ color: fg }}
+                    />
+                    <h2
+                      className="mt-3"
+                      style={{ fontFamily: brand.fontHeading, fontSize: "21px" }}
+                    >
                       {mode === "signin" ? "Signed in" : "Account created"}
                     </h2>
                     <p className="mt-2" style={{ fontSize: "14px", color: muted }}>
@@ -234,7 +277,11 @@ export default function Screen() {
                       <div
                         className="sm-rise mt-4 flex items-start gap-3 px-3 py-3"
                         role="alert"
-                        style={{ border: "1px solid " + fg, borderRadius: "6px", backgroundColor: tint }}
+                        style={{
+                          border: "1px solid " + fg,
+                          borderRadius: "6px",
+                          backgroundColor: tint,
+                        }}
                       >
                         <Icons.AlertCircle aria-hidden="true" className="h-4 w-4 mt-1 shrink-0" />
                         <div style={{ fontSize: "14px", lineHeight: 1.5 }}>
@@ -271,7 +318,11 @@ export default function Screen() {
                           style={fieldStyle(!!errors.email)}
                         />
                         {errors.email && (
-                          <p id="email-error" className="mt-2" style={{ fontSize: "13px", color: fg }}>
+                          <p
+                            id="email-error"
+                            className="mt-2"
+                            style={{ fontSize: "13px", color: fg }}
+                          >
                             {errors.email}
                           </p>
                         )}
@@ -291,7 +342,11 @@ export default function Screen() {
                             {showPassword ? "Hide password" : "Show password"}
                           </Button>
                         </div>
-                        <p id="password-help" className="mt-1" style={{ fontSize: "13px", color: muted }}>
+                        <p
+                          id="password-help"
+                          className="mt-1"
+                          style={{ fontSize: "13px", color: muted }}
+                        >
                           {mode === "register"
                             ? "8 characters or more. There is no reset email, so pick one you will remember."
                             : "Stored hashed, never in plain text."}
@@ -311,7 +366,11 @@ export default function Screen() {
                           style={fieldStyle(!!errors.password)}
                         />
                         {errors.password && (
-                          <p id="password-error" className="mt-2" style={{ fontSize: "13px", color: fg }}>
+                          <p
+                            id="password-error"
+                            className="mt-2"
+                            style={{ fontSize: "13px", color: fg }}
+                          >
                             {errors.password}
                           </p>
                         )}
@@ -345,11 +404,14 @@ export default function Screen() {
                             ? "Checking your details"
                             : "Creating your account"
                           : mode === "signin"
-                          ? "Sign in"
-                          : "Create account"}
+                            ? "Sign in"
+                            : "Create account"}
                       </Button>
 
-                      <p className="mt-3" style={{ fontSize: "13px", color: muted, lineHeight: 1.5 }}>
+                      <p
+                        className="mt-3"
+                        style={{ fontSize: "13px", color: muted, lineHeight: 1.5 }}
+                      >
                         Sessions last 7 days. After that Shelfmark asks for your password again.
                       </p>
                     </form>
@@ -365,7 +427,10 @@ export default function Screen() {
           </div>
 
           <figure className="md:col-start-1 md:row-start-2">
-            <ul className="flex items-end gap-2" style={{ borderBottom: "1px solid " + fg, paddingBottom: "4px" }}>
+            <ul
+              className="flex items-end gap-2"
+              style={{ borderBottom: "1px solid " + fg, paddingBottom: "4px" }}
+            >
               {SPINES.map((book) => (
                 <li
                   key={book.title}
@@ -382,7 +447,11 @@ export default function Screen() {
                 >
                   <span
                     className="whitespace-nowrap overflow-hidden"
-                    style={{ writingMode: "vertical-rl", fontSize: "13px", maxHeight: book.h - 16 + "px" }}
+                    style={{
+                      writingMode: "vertical-rl",
+                      fontSize: "13px",
+                      maxHeight: book.h - 16 + "px",
+                    }}
                   >
                     {book.title}
                   </span>
@@ -392,7 +461,10 @@ export default function Screen() {
                 </li>
               ))}
             </ul>
-            <figcaption className="mt-3 flex flex-wrap items-center gap-4" style={{ fontSize: "13px", color: muted }}>
+            <figcaption
+              className="mt-3 flex flex-wrap items-center gap-4"
+              style={{ fontSize: "13px", color: muted }}
+            >
               <span className="flex items-center gap-2">
                 <span
                   aria-hidden="true"
@@ -405,7 +477,11 @@ export default function Screen() {
                 <span
                   aria-hidden="true"
                   className="inline-block h-3 w-3"
-                  style={{ border: "1px solid " + line, backgroundColor: tint, borderRadius: "4px" }}
+                  style={{
+                    border: "1px solid " + line,
+                    backgroundColor: tint,
+                    borderRadius: "4px",
+                  }}
                 />
                 Not read yet
               </span>

@@ -3,7 +3,6 @@
 // Generated screens hold state and handle events, which a server component
 // cannot do. Next.js renders on the server unless a module says otherwise.
 
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React from "react";
 
 import * as UI from "@/lib/ui";
@@ -12,9 +11,8 @@ import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
 import { DataList } from "@/blocks";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { Button, Input, Label } = UI;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+
 const { Plus, X, Trash, AlertCircle, CheckCircle } = Icons;
 
 const ACCOUNT = { email: "susan.raya@quorq.ai" };
@@ -23,10 +21,22 @@ const MAX_BOOKS_PER_SHELF = 50;
 const INITIAL_SHELVES = [
   { id: "shf_7526", name: "Night reading", books: 0, read: 0, created: "9 Dec 2026" },
   { id: "shf_7510", name: "Reread someday", books: 18, read: 18, created: "30 Nov 2026" },
-  { id: "shf_7489", name: "Cookbooks and kitchen notes", books: 7, read: 2, created: "27 Oct 2026" },
+  {
+    id: "shf_7489",
+    name: "Cookbooks and kitchen notes",
+    books: 7,
+    read: 2,
+    created: "27 Oct 2026",
+  },
   { id: "shf_7455", name: "Borrowed from Mira", books: 3, read: 1, created: "14 Sep 2026" },
   { id: "shf_7402", name: "Poetry, slow mornings", books: 12, read: 12, created: "8 Jun 2026" },
-  { id: "shf_7318", name: "Systems and distributed computing", books: 50, read: 16, created: "22 Mar 2026" },
+  {
+    id: "shf_7318",
+    name: "Systems and distributed computing",
+    books: 50,
+    read: 16,
+    created: "22 Mar 2026",
+  },
   { id: "shf_7301", name: "Read in 2026", books: 41, read: 29, created: "4 Jan 2026" },
 ];
 
@@ -63,7 +73,7 @@ export default function Screen() {
 
   const totals = shelves.reduce(
     (acc, s) => ({ books: acc.books + s.books, read: acc.read + s.read }),
-    { books: 0, read: 0 }
+    { books: 0, read: 0 },
   );
 
   const items = shelves.map((s) => ({
@@ -100,8 +110,11 @@ export default function Screen() {
     }
     if (value.length > 100) {
       setError(
-        "That name is " + value.length + " characters. Shelf names stop at 100, so take off " +
-          (value.length - 100) + "."
+        "That name is " +
+          value.length +
+          " characters. Shelf names stop at 100, so take off " +
+          (value.length - 100) +
+          ".",
       );
       if (nameRef.current) nameRef.current.focus();
       return;
@@ -167,10 +180,12 @@ export default function Screen() {
 
       <header className="flex flex-wrap items-start justify-between gap-6">
         <div className="min-w-0">
-          <h1 style={{ fontFamily: brand.fontHeading, fontSize: 24, lineHeight: 1.2 }}>My shelves</h1>
+          <h1 style={{ fontFamily: brand.fontHeading, fontSize: 24, lineHeight: 1.2 }}>
+            My shelves
+          </h1>
           <p className="mt-2 max-w-[62ch]" style={{ fontSize: 14, color: muted, lineHeight: 1.5 }}>
-            Every shelf here belongs to this account alone. Nobody else can see them, and shelves from
-            other accounts never show up in this list.
+            Every shelf here belongs to this account alone. Nobody else can see them, and shelves
+            from other accounts never show up in this list.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -235,9 +250,17 @@ export default function Screen() {
               style={{ border: "1px solid " + line, borderRadius: 6, backgroundColor: tint }}
             >
               {notice.tone === "alert" ? (
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" style={{ color: fg }} />
+                <AlertCircle
+                  className="mt-0.5 h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                  style={{ color: fg }}
+                />
               ) : (
-                <CheckCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" style={{ color: fg }} />
+                <CheckCircle
+                  className="mt-0.5 h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                  style={{ color: fg }}
+                />
               )}
               <div className="min-w-0">
                 <p style={{ fontSize: 14, color: fg }}>{notice.title}</p>
@@ -279,7 +302,8 @@ export default function Screen() {
           />
 
           <p className="mt-4" style={{ fontSize: 13, color: muted, lineHeight: 1.5 }}>
-            A shelf keeps the name it was created with. To change one, delete the shelf and create it again.
+            A shelf keeps the name it was created with. To change one, delete the shelf and create
+            it again.
           </p>
         </section>
 
@@ -314,7 +338,9 @@ export default function Screen() {
                     if (error) setError(null);
                   }}
                   aria-invalid={error ? "true" : "false"}
-                  aria-describedby={error ? "shelf-name-error shelf-name-count" : "shelf-name-count"}
+                  aria-describedby={
+                    error ? "shelf-name-error shelf-name-count" : "shelf-name-count"
+                  }
                   className="shelf-focus mt-2 w-full transition-colors duration-200"
                   style={{
                     fontSize: 16,
@@ -401,7 +427,8 @@ export default function Screen() {
               backgroundColor: paper,
               borderRadius: 6,
               border: "1px solid " + line,
-              boxShadow: "rgba(0, 0, 0, 0.12) 0px 2px 4px 0px, rgba(0, 0, 0, 0.08) 0px 8px 12px 0px",
+              boxShadow:
+                "rgba(0, 0, 0, 0.12) 0px 2px 4px 0px, rgba(0, 0, 0, 0.08) 0px 8px 12px 0px",
             }}
           >
             <h2 id="delete-shelf-title" style={{ fontFamily: brand.fontHeading, fontSize: 21 }}>
@@ -413,7 +440,9 @@ export default function Screen() {
               style={{ fontSize: 14, color: muted, lineHeight: 1.5 }}
             >
               {pendingDelete.books > 0
-                ? "The shelf and the " + pendingDelete.books + " books on it are removed straight away. There is no undo and no trash to pull them back from."
+                ? "The shelf and the " +
+                  pendingDelete.books +
+                  " books on it are removed straight away. There is no undo and no trash to pull them back from."
                 : "The shelf is removed straight away. There is no undo and no trash to pull it back from."}
             </p>
             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

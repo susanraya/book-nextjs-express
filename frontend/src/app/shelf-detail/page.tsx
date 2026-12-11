@@ -3,7 +3,6 @@
 // Generated screens hold state and handle events, which a server component
 // cannot do. Next.js renders on the server unless a module says otherwise.
 
-/* eslint-disable @typescript-eslint/no-unused-vars */
 import React from "react";
 
 import * as UI from "@/lib/ui";
@@ -12,9 +11,8 @@ import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
 import { DataForm, DataList } from "@/blocks";
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const { Button, Separator } = UI;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+
 const { Plus, X, Trash, ArrowLeft, AlertCircle, CheckCircle } = Icons;
 
 const MAX_BOOKS_PER_SHELF = 50;
@@ -28,18 +26,62 @@ const SHELF = {
 const SIGNED_IN_AS = "susan.raya@quorq.ai";
 
 const INITIAL_BOOKS = [
-  { id: "bk_7741", title: "The Bee Sting", author: "Paul Murray", is_read: false, added: "Added 11 Dec 2026" },
-  { id: "bk_7730", title: "Orbital", author: "Samantha Harvey", is_read: true, added: "Added 9 Dec 2026" },
-  { id: "bk_7722", title: "Piranesi", author: "Susanna Clarke", is_read: true, added: "Added 7 Dec 2026" },
-  { id: "bk_7719", title: "The Covenant of Water", author: "Abraham Verghese", is_read: false, added: "Added 5 Dec 2026" },
-  { id: "bk_7705", title: "Trust", author: "Hernan Diaz", is_read: true, added: "Added 2 Dec 2026" },
-  { id: "bk_7698", title: "Small Things Like These", author: "Claire Keegan", is_read: false, added: "Added 28 Nov 2026" },
-  { id: "bk_7681", title: "Weather", author: "Jenny Offill", is_read: false, added: "Added 24 Nov 2026" },
+  {
+    id: "bk_7741",
+    title: "The Bee Sting",
+    author: "Paul Murray",
+    is_read: false,
+    added: "Added 11 Dec 2026",
+  },
+  {
+    id: "bk_7730",
+    title: "Orbital",
+    author: "Samantha Harvey",
+    is_read: true,
+    added: "Added 9 Dec 2026",
+  },
+  {
+    id: "bk_7722",
+    title: "Piranesi",
+    author: "Susanna Clarke",
+    is_read: true,
+    added: "Added 7 Dec 2026",
+  },
+  {
+    id: "bk_7719",
+    title: "The Covenant of Water",
+    author: "Abraham Verghese",
+    is_read: false,
+    added: "Added 5 Dec 2026",
+  },
+  {
+    id: "bk_7705",
+    title: "Trust",
+    author: "Hernan Diaz",
+    is_read: true,
+    added: "Added 2 Dec 2026",
+  },
+  {
+    id: "bk_7698",
+    title: "Small Things Like These",
+    author: "Claire Keegan",
+    is_read: false,
+    added: "Added 28 Nov 2026",
+  },
+  {
+    id: "bk_7681",
+    title: "Weather",
+    author: "Jenny Offill",
+    is_read: false,
+    added: "Added 24 Nov 2026",
+  },
 ];
 
-const HAIRLINE = "color-mix(in srgb, " + brand.neutralColor + " 32%, " + brand.backgroundColor + ")";
+const HAIRLINE =
+  "color-mix(in srgb, " + brand.neutralColor + " 32%, " + brand.backgroundColor + ")";
 const SURFACE = "color-mix(in srgb, " + brand.neutralColor + " 7%, " + brand.backgroundColor + ")";
-const SLOT_EMPTY = "color-mix(in srgb, " + brand.neutralColor + " 20%, " + brand.backgroundColor + ")";
+const SLOT_EMPTY =
+  "color-mix(in srgb, " + brand.neutralColor + " 20%, " + brand.backgroundColor + ")";
 const SCRIM = "color-mix(in srgb, " + brand.primaryColor + " 48%, transparent)";
 
 const CSS = `
@@ -99,12 +141,16 @@ export default function Screen() {
     const author = String(values.author || "").trim();
     if (isFull) {
       setFormError(
-        "This shelf is full. It holds " + MAX_BOOKS_PER_SHELF + " books (MAX_BOOKS_PER_SHELF). Delete a book here, or start another shelf."
+        "This shelf is full. It holds " +
+          MAX_BOOKS_PER_SHELF +
+          " books (MAX_BOOKS_PER_SHELF). Delete a book here, or start another shelf.",
       );
       return;
     }
     if (title.length > 255 || author.length > 255) {
-      setFormError("Title and author are capped at 255 characters each. Shorten the longer one and add it again.");
+      setFormError(
+        "Title and author are capped at 255 characters each. Shorten the longer one and add it again.",
+      );
       return;
     }
     setFormError(null);
@@ -146,7 +192,11 @@ export default function Screen() {
   return (
     <div
       className="min-h-screen"
-      style={{ backgroundColor: brand.backgroundColor, color: brand.primaryColor, fontFamily: brand.fontBody }}
+      style={{
+        backgroundColor: brand.backgroundColor,
+        color: brand.primaryColor,
+        fontFamily: brand.fontBody,
+      }}
     >
       <style>{CSS}</style>
 
@@ -162,15 +212,21 @@ export default function Screen() {
         </Button>
 
         <header className="mt-6">
-          <h1 style={{ fontFamily: brand.fontHeading, fontSize: "24px", lineHeight: 1.2 }}>{SHELF.name}</h1>
+          <h1 style={{ fontFamily: brand.fontHeading, fontSize: "24px", lineHeight: 1.2 }}>
+            {SHELF.name}
+          </h1>
           <div
             className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1"
             style={{ fontVariantNumeric: "tabular-nums" }}
           >
             {metaItem(SHELF.created_at_display)}
-            <span aria-hidden="true" style={{ color: SLOT_EMPTY }}>|</span>
+            <span aria-hidden="true" style={{ color: SLOT_EMPTY }}>
+              |
+            </span>
             {metaItem(books.length + " of " + MAX_BOOKS_PER_SHELF + " books")}
-            <span aria-hidden="true" style={{ color: SLOT_EMPTY }}>|</span>
+            <span aria-hidden="true" style={{ color: SLOT_EMPTY }}>
+              |
+            </span>
             {metaItem(readCount + " read")}
           </div>
         </header>
@@ -186,7 +242,11 @@ export default function Screen() {
                   className="bnx-slot h-6 flex-1"
                   style={{
                     borderRadius: "4px",
-                    backgroundColor: book ? (book.is_read ? brand.primaryColor : brand.backgroundColor) : SLOT_EMPTY,
+                    backgroundColor: book
+                      ? book.is_read
+                        ? brand.primaryColor
+                        : brand.backgroundColor
+                      : SLOT_EMPTY,
                     border: book ? "1px solid " + brand.primaryColor : "1px solid transparent",
                     height: book ? "24px" : "12px",
                   }}
@@ -194,7 +254,14 @@ export default function Screen() {
               );
             })}
           </div>
-          <p className="mt-2" style={{ fontSize: "13px", color: brand.neutralColor, fontVariantNumeric: "tabular-nums" }}>
+          <p
+            className="mt-2"
+            style={{
+              fontSize: "13px",
+              color: brand.neutralColor,
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
             {readCount} read, {books.length - readCount} still to read, {slotsLeft} free{" "}
             {slotsLeft === 1 ? "place" : "places"} on this shelf.
           </p>
@@ -228,7 +295,11 @@ export default function Screen() {
                 transition: "opacity 200ms ease-in-out",
               }}
             >
-              {addOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
+              {addOpen ? (
+                <X className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Plus className="h-4 w-4" aria-hidden="true" />
+              )}
               {addOpen ? "Close the form" : "Add a book"}
             </Button>
           </div>
@@ -236,12 +307,16 @@ export default function Screen() {
           {isFull ? (
             <p
               className="mt-4 flex items-start gap-2 p-4"
-              style={{ border: "1px solid " + brand.primaryColor, borderRadius: "6px", fontSize: "14px" }}
+              style={{
+                border: "1px solid " + brand.primaryColor,
+                borderRadius: "6px",
+                fontSize: "14px",
+              }}
             >
               <AlertCircle className="mt-[2px] h-4 w-4 shrink-0" aria-hidden="true" />
               <span>
-                This shelf is full at {MAX_BOOKS_PER_SHELF} books, the value set for MAX_BOOKS_PER_SHELF. Delete a book
-                below, or put the next one on another shelf.
+                This shelf is full at {MAX_BOOKS_PER_SHELF} books, the value set for
+                MAX_BOOKS_PER_SHELF. Delete a book below, or put the next one on another shelf.
               </span>
             </p>
           ) : null}
@@ -250,7 +325,11 @@ export default function Screen() {
             <div
               id="add-panel"
               className="bnx-rise mt-4 p-6"
-              style={{ border: "1px solid " + HAIRLINE, borderRadius: "6px", backgroundColor: SURFACE }}
+              style={{
+                border: "1px solid " + HAIRLINE,
+                borderRadius: "6px",
+                backgroundColor: SURFACE,
+              }}
             >
               {formError ? (
                 <p
@@ -270,7 +349,12 @@ export default function Screen() {
               <DataForm
                 fields={[
                   { key: "title", label: "Title", required: true, placeholder: "Demon Copperhead" },
-                  { key: "author", label: "Author", required: true, placeholder: "Barbara Kingsolver" },
+                  {
+                    key: "author",
+                    label: "Author",
+                    required: true,
+                    placeholder: "Barbara Kingsolver",
+                  },
                 ]}
                 submitLabel="Add to this shelf"
                 successMessage="Book added to the top of the shelf."
@@ -304,7 +388,13 @@ export default function Screen() {
             <h2 id="books-heading" style={{ fontFamily: brand.fontHeading, fontSize: "21px" }}>
               Books, newest first
             </h2>
-            <p style={{ fontSize: "13px", color: brand.neutralColor, fontVariantNumeric: "tabular-nums" }}>
+            <p
+              style={{
+                fontSize: "13px",
+                color: brand.neutralColor,
+                fontVariantNumeric: "tabular-nums",
+              }}
+            >
               {phase === "loading" ? "Loading your shelf" : books.length + " on this shelf"}
             </p>
           </div>
@@ -325,8 +415,8 @@ export default function Screen() {
           </div>
 
           <p className="mt-4" style={{ fontSize: "13px", color: brand.neutralColor }}>
-            Titles and authors stay as they were typed, and a book stays on the shelf it was added to. To correct one,
-            delete it and add it again.
+            Titles and authors stay as they were typed, and a book stays on the shelf it was added
+            to. To correct one, delete it and add it again.
           </p>
         </section>
 
@@ -365,15 +455,20 @@ export default function Screen() {
               backgroundColor: brand.backgroundColor,
               border: "1px solid " + HAIRLINE,
               borderRadius: "6px",
-              boxShadow: "rgba(0, 0, 0, 0.12) 0px 2px 4px 0px, rgba(0, 0, 0, 0.08) 0px 8px 12px 0px",
+              boxShadow:
+                "rgba(0, 0, 0, 0.12) 0px 2px 4px 0px, rgba(0, 0, 0, 0.08) 0px 8px 12px 0px",
             }}
           >
             <h2 id="confirm-title" style={{ fontFamily: brand.fontHeading, fontSize: "21px" }}>
               Delete this book?
             </h2>
-            <p id="confirm-body" className="mt-2" style={{ fontSize: "14px", color: brand.neutralColor }}>
-              {pendingDelete.title} by {pendingDelete.author} will be removed from {SHELF.name} straight away. There is
-              no undo and no trash to restore it from.
+            <p
+              id="confirm-body"
+              className="mt-2"
+              style={{ fontSize: "14px", color: brand.neutralColor }}
+            >
+              {pendingDelete.title} by {pendingDelete.author} will be removed from {SHELF.name}{" "}
+              straight away. There is no undo and no trash to restore it from.
             </p>
             <div className="mt-6 flex justify-end gap-2">
               <Button
@@ -381,7 +476,12 @@ export default function Screen() {
                 variant="outline"
                 onClick={() => setPendingDelete(null)}
                 className="bnx-focus min-h-[44px] px-4"
-                style={{ borderColor: brand.primaryColor, color: brand.primaryColor, borderRadius: "6px", fontSize: "14px" }}
+                style={{
+                  borderColor: brand.primaryColor,
+                  color: brand.primaryColor,
+                  borderRadius: "6px",
+                  fontSize: "14px",
+                }}
               >
                 Keep the book
               </Button>
