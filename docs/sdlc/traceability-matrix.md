@@ -17,7 +17,7 @@ Built from recorded links, not written by a model: requirement key → plan item
 | US-006 | EPIC-001 | No password-reset flow (email out of scope) | US-006 | 1 | web | — | — | not started | not run | 0 | No tests | 0/1 tested · 0/1 passing | — |
 | US-007 | EPIC-002 | See only my own shelves and books | US-007 | 3 | GET /shelves, GET /shelves/:shelfId/books, api, books, db, shelves | — | — | not started | not run | 0 | No tests | 0/1 tested · 0/1 passing | — |
 | US-008 | EPIC-002 | Other users' shelves and books return 'not found' | US-008 | 3 | DELETE /books/:bookId, DELETE /shelves/:shelfId, GET /shelves/:shelfId/books, PATCH /books/:bookId, POST /shelves/:shelfId/books, api, books, shelves | — | — | not started | not run | 0 | No tests | 0/2 tested · 0/2 passing | — |
-| US-009 | EPIC-003 | Create a shelf | US-009 | 2 | GET /shelves, POST /shelves, api, db, shelves, web | — | — | not started | not run | 0 | No tests | 0/2 tested · 0/2 passing | — |
+| US-009 | EPIC-003 | Create a shelf | US-009 | 1 | GET /shelves, POST /shelves, api, db, shelves, web | — | — | not started | not run | 0 | No tests | 0/2 tested · 0/2 passing | — |
 | US-010 | EPIC-003 | Enforce unique shelf names per user | US-010 | 2 | POST /shelves, api, db, shelves | — | — | not started | not run | 0 | No tests | 0/2 tested · 0/2 passing | — |
 | US-011 | EPIC-003 | Cannot rename a shelf | US-011 | 2 | shelves, web | — | — | not started | not run | 0 | No tests | 0/1 tested · 0/1 passing | — |
 | US-012 | EPIC-003 | Delete a shelf and its books | US-012 | 2 | DELETE /shelves/:shelfId, api, books, db, shelves, web | — | — | not started | not run | 0 | No tests | 0/3 tested · 0/3 passing | — |

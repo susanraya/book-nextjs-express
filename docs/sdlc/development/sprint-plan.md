@@ -7,7 +7,7 @@
 
 Stand up accounts: registration, login, logout, session expiry, and route/API protection for signed-out visitors.
 
-Capacity: 30 points · Committed: 19
+Capacity: 30 points · Committed: 24
 
 | Key | Type | Title | Points | Role | Depends on |
 |---|---|---|---|---|---|
@@ -17,16 +17,16 @@ Capacity: 30 points · Committed: 19
 | US-004 | Story | Signed-out visitors see only the sign-in page | 5 | frontend-agent | US-002, US-003 |
 | US-005 | Story | Sessions expire and protect access | 3 | backend-agent | US-002 |
 | US-006 | Story | No password-reset flow (email out of scope) | 1 | frontend-agent | US-001 |
+| US-009 | Story | Create a shelf | 5 | backend-agent | US-002 |
 
 ## Sprint 2: Sprint 2
 
 Shelves: create, enforce unique names, cascade-delete with confirmation; start books with add-a-book.
 
-Capacity: 20 points · Committed: 18
+Capacity: 30 points · Committed: 13
 
 | Key | Type | Title | Points | Role | Depends on |
 |---|---|---|---|---|---|
-| US-009 | Story | Create a shelf | 5 | backend-agent | US-002 |
 | US-010 | Story | Enforce unique shelf names per user | 2 | backend-agent | US-009 |
 | US-011 | Story | Cannot rename a shelf | 1 | frontend-agent | US-009 |
 | US-012 | Story | Delete a shelf and its books | 5 | backend-agent | US-009 |
