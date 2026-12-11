@@ -119,18 +119,28 @@ export default function Screen() {
       return;
     }
 
-    later(() => {
-      if (password.length < 8) {
+    try {
+      const { data, error } = await api.POST("/auth/login", {
+        body: { email: addr, password },
+      });
+      if (error) {
         setStatus("idle");
         setFormError({
           kind: "credentials",
-          text: "Invalid email or password. Both are checked together, so try the pair again.",
+          text: error.error || "Invalid email or password",
         });
         return;
       }
+      setSessionToken(data.token);
       setStatus("success");
       later(() => navigate("shelves"), 900);
-    }, 700);
+    } catch {
+      setStatus("idle");
+      setFormError({
+        kind: "error",
+        text: "Something went wrong signing you in. Try again.",
+      });
+    }
   }
 
   const fieldStyle = (invalid) => ({

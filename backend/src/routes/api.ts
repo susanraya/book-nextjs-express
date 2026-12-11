@@ -8,8 +8,8 @@
  */
 import { Router } from "express";
 
-import { AuthUser, ErrorResponse } from "../api-models.js";
-import { userFromToken } from "../auth/service.js";
+import { AuthUser, ErrorResponse, LoginIn, LoginOut } from "../api-models.js";
+import { signIn, userFromToken } from "../auth/service.js";
 import { ERRORS } from "../errors.js";
 import { registry, stubResponses } from "../openapi.js";
 import { notImplemented } from "../stubs.js";
@@ -23,10 +23,39 @@ registry.registerPath({
   operationId: "post_auth_login",
   summary:
     "Sign in with email and password. Returns an opaque session token in the body on success; a wrong email or password returns a single generic message.",
-  responses: stubResponses,
+  request: {
+    body: { content: { "application/json": { schema: LoginIn } } },
+  },
+  responses: {
+    200: {
+      description: "Signed in",
+      content: { "application/json": { schema: LoginOut } },
+    },
+    401: {
+      description: ERRORS.INVALID_CREDENTIALS.message,
+      content: { "application/json": { schema: ErrorResponse } },
+    },
+  },
 });
-router.post("/auth/login", (_req, res) => {
-  res.json(notImplemented("POST /auth/login"));
+router.post("/auth/login", async (req, res) => {
+  const parsed = LoginIn.safeParse(req.body);
+  if (!parsed.success) {
+    res
+      .status(ERRORS.INVALID_CREDENTIALS.status)
+      .json({ error: ERRORS.INVALID_CREDENTIALS.message });
+    return;
+  }
+
+  const { email, password } = parsed.data;
+  const signedIn = await signIn(email, password);
+  if (!signedIn) {
+    res
+      .status(ERRORS.INVALID_CREDENTIALS.status)
+      .json({ error: ERRORS.INVALID_CREDENTIALS.message });
+    return;
+  }
+
+  res.json(signedIn);
 });
 
 /** Sign out: revokes the current session token server-side. */

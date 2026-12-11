@@ -147,6 +147,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        LoginOut: {
+            /** @description An opaque session token to send as the bearer on later calls */
+            token: string;
+            user: components["schemas"]["AuthUser"];
+        };
         AuthUser: {
             /**
              * Format: uuid
@@ -165,6 +170,15 @@ export interface components {
              * @example email already in use
              */
             error: string;
+        };
+        LoginIn: {
+            /**
+             * Format: email
+             * @description The email to sign in with
+             */
+            email: string;
+            /** @description The password to sign in with */
+            password: string;
         };
         RegisterOut: {
             /** @description An opaque session token to send as the bearer on later calls */
@@ -196,17 +210,28 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["LoginIn"];
+            };
+        };
         responses: {
-            /** @description Not implemented yet */
+            /** @description Signed in */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: string;
-                    };
+                    "application/json": components["schemas"]["LoginOut"];
+                };
+            };
+            /** @description invalid email or password */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

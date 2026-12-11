@@ -47,6 +47,27 @@ export async function issueSession(userId: string): Promise<string> {
   return token;
 }
 
+/**
+ * Verifies the email and password against the stored hash and issues a session on
+ * success. Returns null on any mismatch (unknown email or wrong password) so the caller
+ * answers both cases with the same generic message, never revealing which was wrong.
+ */
+export async function signIn(
+  email: string,
+  password: string,
+): Promise<{ token: string; user: AuthUser } | null> {
+  const database = await db();
+  const rows = await database.select().from(users).where(eq(users.email, email)).limit(1);
+  const row = rows[0];
+  if (!row) return null;
+
+  const matches = await bcrypt.compare(password, row.passwordHash);
+  if (!matches) return null;
+
+  const token = await issueSession(row.id);
+  return { token, user: { id: row.id, email: row.email } };
+}
+
 /** The signed-in user for a bearer token, or null when the token is missing or unknown. */
 export async function userFromToken(token: string | undefined): Promise<AuthUser | null> {
   if (!token) return null;

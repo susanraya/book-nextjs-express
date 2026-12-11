@@ -13,6 +13,10 @@ export const ERRORS = {
     status: 409,
     message: "email already in use",
   },
+  INVALID_CREDENTIALS: {
+    status: 401,
+    message: "invalid email or password",
+  },
   UNAUTHORIZED: {
     status: 401,
     message: "sign in required",

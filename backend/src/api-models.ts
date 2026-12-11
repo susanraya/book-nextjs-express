@@ -50,3 +50,23 @@ export const RegisterOut = z
   })
   .openapi("RegisterOut");
 export type RegisterOut = z.infer<typeof RegisterOut>;
+
+/** The body of POST /auth/login. */
+export const LoginIn = z
+  .object({
+    email: z.string().email().openapi({ description: "The email to sign in with" }),
+    password: z.string().min(1).openapi({ description: "The password to sign in with" }),
+  })
+  .openapi("LoginIn");
+export type LoginIn = z.infer<typeof LoginIn>;
+
+/** The response of POST /auth/login: the new session and the account it signed in. */
+export const LoginOut = z
+  .object({
+    token: z
+      .string()
+      .openapi({ description: "An opaque session token to send as the bearer on later calls" }),
+    user: AuthUser,
+  })
+  .openapi("LoginOut");
+export type LoginOut = z.infer<typeof LoginOut>;

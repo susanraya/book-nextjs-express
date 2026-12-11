@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import { describe, expect, it } from "vitest";
 
-import { emailIsTaken, registerUser, userFromToken } from "../../src/auth/service.js";
+import { emailIsTaken, registerUser, signIn, userFromToken } from "../../src/auth/service.js";
 import { db } from "../../src/db.js";
 import { users } from "../../src/schema.js";
 
@@ -52,5 +52,46 @@ describe("userFromToken", () => {
   it("ac001 returns null for a missing or unknown token", async () => {
     expect(await userFromToken(undefined)).toBeNull();
     expect(await userFromToken("not-a-real-token")).toBeNull();
+  });
+});
+
+describe("signIn", () => {
+  it("ac004 signs in with the correct email and password, issuing a usable session", async () => {
+    const pw = "Secr3t!2026";
+    await registerUser("maria.gomez@example.com", pw);
+
+    const result = await signIn("maria.gomez@example.com", pw);
+
+    expect(result).not.toBeNull();
+    expect(result?.user.email).toBe("maria.gomez@example.com");
+    expect(typeof result?.token).toBe("string");
+
+    const signedIn = await userFromToken(result!.token);
+    expect(signedIn).toEqual(result?.user);
+  });
+
+  it("ac005 rejects a wrong password without revealing which field was wrong", async () => {
+    await registerUser("noah.king@example.com", "Correct#2026");
+
+    const result = await signIn("noah.king@example.com", "WrongPass1!");
+
+    expect(result).toBeNull();
+  });
+
+  it("ac005 rejects an unregistered email the same way as a wrong password", async () => {
+    const result = await signIn("ghost@example.com", "Anything1!");
+
+    expect(result).toBeNull();
+  });
+
+  it("ac005 does not alter the account after a failed sign-in attempt", async () => {
+    const pw = "Correct#2026";
+    await registerUser("quinn@example.com", pw);
+
+    await signIn("quinn@example.com", "WrongPass1!");
+
+    const retry = await signIn("quinn@example.com", pw);
+    expect(retry).not.toBeNull();
+    expect(retry?.user.email).toBe("quinn@example.com");
   });
 });

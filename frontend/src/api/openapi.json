@@ -6,6 +6,22 @@
   },
   "components": {
     "schemas": {
+      "LoginOut": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "An opaque session token to send as the bearer on later calls"
+          },
+          "user": {
+            "$ref": "#/components/schemas/AuthUser"
+          }
+        },
+        "required": [
+          "token",
+          "user"
+        ]
+      },
       "AuthUser": {
         "type": "object",
         "properties": {
@@ -36,6 +52,25 @@
         },
         "required": [
           "error"
+        ]
+      },
+      "LoginIn": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "description": "The email to sign in with"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The password to sign in with"
+          }
+        },
+        "required": [
+          "email",
+          "password"
         ]
       },
       "RegisterOut": {
@@ -81,16 +116,32 @@
       "post": {
         "operationId": "post_auth_login",
         "summary": "Sign in with email and password. Returns an opaque session token in the body on success; a wrong email or password returns a single generic message.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginIn"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
-            "description": "Not implemented yet",
+            "description": "Signed in",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": {
-                    "type": "string"
-                  }
+                  "$ref": "#/components/schemas/LoginOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "invalid email or password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
