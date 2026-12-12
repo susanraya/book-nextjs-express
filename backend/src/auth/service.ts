@@ -1,25 +1,19 @@
 /**
- * Registration and session logic for the auth component.
+ * Registration and sign-in logic for the auth component.
  *
- * A session is an opaque random token stored in the `sessions` table, naming the account
- * it signs in. Passwords are never stored or returned in plaintext: only their bcrypt hash.
+ * Password hashing lives in `services/password.ts` and session issuing, lookup and
+ * revocation lives in `services/session.ts`; this module wires the two together with the
+ * `users` table.
  */
 import { randomUUID } from "node:crypto";
 
-import bcrypt from "bcryptjs";
-import { and, eq, gt } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 
 import type { AuthUser } from "../api-models.js";
 import { db } from "../db.js";
-import { sessions, users } from "../schema.js";
-
-const HASH_ROUNDS = 10;
-
-/** How long an issued session stays usable, from `SESSION_TIMEOUT_MINUTES`. */
-function sessionTimeoutMinutes(): number {
-  const raw = Number(process.env.SESSION_TIMEOUT_MINUTES);
-  return Number.isFinite(raw) && raw > 0 ? raw : 30;
-}
+import { hashPassword, verifyPassword } from "../services/password.js";
+import { createSession, deleteSession, findActiveSessionUserId } from "../services/session.js";
+import { users } from "../schema.js";
 
 /** True when an account already exists for this email. */
 export async function emailIsTaken(email: string): Promise<boolean> {
@@ -37,7 +31,7 @@ export async function registerUser(
   password: string,
 ): Promise<{ token: string; user: AuthUser }> {
   const database = await db();
-  const passwordHash = await bcrypt.hash(password, HASH_ROUNDS);
+  const passwordHash = await hashPassword(password);
   const id = randomUUID();
   await database.insert(users).values({ id, email, passwordHash });
 
@@ -47,17 +41,12 @@ export async function registerUser(
 
 /** Issues a new session token for an existing account id. */
 export async function issueSession(userId: string): Promise<string> {
-  const database = await db();
-  const token = randomUUID();
-  const expiresAt = new Date(Date.now() + sessionTimeoutMinutes() * 60_000);
-  await database.insert(sessions).values({ token, userId, expiresAt });
-  return token;
+  return createSession(userId);
 }
 
 /** Revokes a session token server-side: once removed, it is found by nothing. */
 export async function revokeSession(token: string): Promise<void> {
-  const database = await db();
-  await database.delete(sessions).where(eq(sessions.token, token));
+  await deleteSession(token);
 }
 
 /**
@@ -74,22 +63,23 @@ export async function signIn(
   const row = rows[0];
   if (!row) return null;
 
-  const matches = await bcrypt.compare(password, row.passwordHash);
+  const matches = await verifyPassword(password, row.passwordHash);
   if (!matches) return null;
 
   const token = await issueSession(row.id);
   return { token, user: { id: row.id, email: row.email } };
 }
 
-/** The signed-in user for a bearer token, or null when the token is missing or unknown. */
+/** The signed-in user for a bearer token, or null when the session is missing, unknown, revoked or expired. */
 export async function userFromToken(token: string | undefined): Promise<AuthUser | null> {
-  if (!token) return null;
+  const userId = await findActiveSessionUserId(token);
+  if (!userId) return null;
+
   const database = await db();
   const rows = await database
     .select({ id: users.id, email: users.email })
-    .from(sessions)
-    .innerJoin(users, eq(sessions.userId, users.id))
-    .where(and(eq(sessions.token, token), gt(sessions.expiresAt, new Date())))
+    .from(users)
+    .where(eq(users.id, userId))
     .limit(1);
   return rows[0] ?? null;
 }
