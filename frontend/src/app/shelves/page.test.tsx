@@ -209,5 +209,56 @@ describe("My shelves", () => {
         ),
       ).toBeInTheDocument();
     });
+
+    it("[AC-017] rejects creating another shelf with a name the user already uses, with a 'name is taken' message", async () => {
+      postMock.mockResolvedValue({
+        data: undefined,
+        error: { error: "you already have a shelf with this name" },
+        response: { status: 409 },
+      });
+
+      render(<Page />);
+      await waitFor(() => expect(getMock).toHaveBeenCalled());
+
+      fireEvent.change(nameInput(), { target: { value: "Night reading" } });
+      fireEvent.click(createButton());
+
+      await waitFor(() =>
+        expect(postMock).toHaveBeenCalledWith("/shelves", { body: { name: "Night reading" } }),
+      );
+      expect(
+        await screen.findByText(
+          'That name is taken. You already have a shelf called "Night reading".',
+        ),
+      ).toBeInTheDocument();
+      expect(screen.queryByText('Shelf "Night reading" created')).not.toBeInTheDocument();
+    });
+
+    it("[AC-018] creates my shelf successfully even though another user already has a shelf with that name", async () => {
+      postMock.mockResolvedValue({
+        data: {
+          id: "44444444-4444-4444-4444-444444444444",
+          name: "Summer picks",
+          createdAt: "2026-12-12T00:00:00.000Z",
+        },
+        error: undefined,
+        response: { status: 201 },
+      });
+
+      render(<Page />);
+      await waitFor(() => expect(getMock).toHaveBeenCalled());
+
+      fireEvent.change(nameInput(), { target: { value: "Summer picks" } });
+      fireEvent.click(createButton());
+
+      await waitFor(() =>
+        expect(postMock).toHaveBeenCalledWith("/shelves", { body: { name: "Summer picks" } }),
+      );
+      expect(await screen.findByText("Summer picks")).toBeInTheDocument();
+      expect(await screen.findByText('Shelf "Summer picks" created')).toBeInTheDocument();
+      expect(
+        screen.queryByText('That name is taken. You already have a shelf called "Summer picks".'),
+      ).not.toBeInTheDocument();
+    });
   });
 });

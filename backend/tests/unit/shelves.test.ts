@@ -152,4 +152,49 @@ describe("POST /shelves", () => {
 
     expect(response.status).toBe(401);
   }, 15000);
+
+  it("ac017 rejects a second shelf with a name this user already has", async () => {
+    const app = createApp();
+    const tok = await signedInToken(app, "maria-ac017@example.com");
+
+    const first = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ name: "Fiction" });
+    expect(first.status).toBe(201);
+
+    const second = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ name: "Fiction" });
+
+    expect(second.status).toBe(409);
+    expect(second.body.error).toBe("you already have a shelf with this name");
+
+    const listResponse = await request(app).get("/shelves").set("Authorization", `Bearer ${tok}`);
+    expect(listResponse.body).toHaveLength(1);
+  }, 15000);
+
+  it("ac018 allows a different user to create a shelf with a name already taken by another user", async () => {
+    const app = createApp();
+    const tokMaria = await signedInToken(app, "maria-ac018@example.com");
+    const tokLuis = await signedInToken(app, "luis-ac018@example.com");
+
+    const mariaShelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tokMaria}`)
+      .send({ name: "Fiction" });
+    expect(mariaShelf.status).toBe(201);
+
+    const luisShelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tokLuis}`)
+      .send({ name: "Fiction" });
+    expect(luisShelf.status).toBe(201);
+    expect(luisShelf.body.id).not.toBe(mariaShelf.body.id);
+
+    const luisList = await request(app).get("/shelves").set("Authorization", `Bearer ${tokLuis}`);
+    expect(luisList.body).toHaveLength(1);
+    expect(luisList.body[0].name).toBe("Fiction");
+  }, 15000);
 });
