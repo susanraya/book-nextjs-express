@@ -11,12 +11,13 @@ vi.mock("next/navigation", () => ({
 
 const postMock = vi.fn();
 const getMock = vi.fn();
+const patchMock = vi.fn();
 vi.mock("@/api/client", () => ({
   api: {
     GET: (...args: unknown[]) => getMock(...args),
     POST: (...args: unknown[]) => postMock(...args),
     DELETE: vi.fn(),
-    PATCH: vi.fn(),
+    PATCH: (...args: unknown[]) => patchMock(...args),
   },
 }));
 
@@ -96,6 +97,7 @@ describe("Shelf view", () => {
   beforeEach(() => {
     postMock.mockReset();
     getMock.mockReset();
+    patchMock.mockReset();
     getMock.mockResolvedValue({
       data: SEVEN_BOOKS,
       error: undefined,
@@ -295,6 +297,73 @@ describe("Shelf view", () => {
         await screen.findByText("Something went wrong adding this book. Try again."),
       ).toBeInTheDocument();
       expect(screen.getByText("7 on this shelf")).toBeInTheDocument();
+    });
+  });
+
+  describe("toggling read status", () => {
+    it("[AC-030] marks a not-read book as read and shows the new status", async () => {
+      patchMock.mockResolvedValue({
+        data: {
+          id: "bk_7741",
+          title: "The Bee Sting",
+          author: "Paul Murray",
+          isRead: true,
+          createdAt: "2026-12-11T00:00:00.000Z",
+        },
+        error: undefined,
+        response: { status: 200 },
+      });
+
+      render(<Page />);
+      await waitForReady();
+
+      fireEvent.click(screen.getByRole("button", { name: "Read or not read The Bee Sting" }));
+
+      await waitFor(() => expect(patchMock).toHaveBeenCalledWith("/books/bk_7741"));
+      expect(await screen.findByText("The Bee Sting is now marked read.")).toBeInTheDocument();
+      expect(screen.getAllByText("Read").length).toBe(4);
+    });
+
+    it("[AC-031] marks a read book as not-read and shows the new status", async () => {
+      patchMock.mockResolvedValue({
+        data: {
+          id: "bk_7730",
+          title: "Orbital",
+          author: "Samantha Harvey",
+          isRead: false,
+          createdAt: "2026-12-09T00:00:00.000Z",
+        },
+        error: undefined,
+        response: { status: 200 },
+      });
+
+      render(<Page />);
+      await waitForReady();
+
+      fireEvent.click(screen.getByRole("button", { name: "Read or not read Orbital" }));
+
+      await waitFor(() => expect(patchMock).toHaveBeenCalledWith("/books/bk_7730"));
+      expect(await screen.findByText("Orbital is now marked not read.")).toBeInTheDocument();
+      expect(screen.getAllByText("Not read").length).toBe(5);
+    });
+
+    it("[AC-030] shows an error message and leaves the status unchanged when the toggle call fails", async () => {
+      patchMock.mockResolvedValue({
+        data: undefined,
+        error: { error: "not found" },
+        response: { status: 404 },
+      });
+
+      render(<Page />);
+      await waitForReady();
+
+      fireEvent.click(screen.getByRole("button", { name: "Read or not read The Bee Sting" }));
+
+      await waitFor(() => expect(patchMock).toHaveBeenCalledWith("/books/bk_7741"));
+      expect(
+        await screen.findByText("Something went wrong updating The Bee Sting. Try again."),
+      ).toBeInTheDocument();
+      expect(screen.getAllByText("Not read").length).toBe(4);
     });
   });
 });

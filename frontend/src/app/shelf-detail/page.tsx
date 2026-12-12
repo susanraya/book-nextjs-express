@@ -228,12 +228,21 @@ export default function Screen() {
     }
   }
 
-  function handleAction(key, item) {
+  async function handleAction(key, item) {
     const book = books.find((b) => b.id === item.id);
     if (!book) return;
     if (key === "toggle") {
-      setBooks(books.map((b) => (b.id === book.id ? { ...b, is_read: !b.is_read } : b)));
-      setStatus(book.title + " is now marked " + (book.is_read ? "not read" : "read") + ".");
+      try {
+        const { data, error: err } = await api.PATCH("/books/" + book.id);
+        if (err || !data) {
+          setStatus("Something went wrong updating " + book.title + ". Try again.");
+          return;
+        }
+        setBooks(books.map((b) => (b.id === book.id ? { ...b, is_read: data.isRead } : b)));
+        setStatus(book.title + " is now marked " + (data.isRead ? "read" : "not read") + ".");
+      } catch {
+        setStatus("Something went wrong updating " + book.title + ". Try again.");
+      }
     }
     if (key === "delete") setPendingDelete(book);
   }

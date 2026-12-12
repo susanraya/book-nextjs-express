@@ -356,6 +356,90 @@ describe("PATCH /books/:bookId", () => {
 
     expect(response.status).toBe(401);
   }, 15000);
+
+  it("ac030 toggles a not-read book to read and shows the new status", async () => {
+    const app = createApp();
+    const alice = await signedInUser(app, "alice-books-toggle1@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${alice.token}`)
+      .send({ name: "Fantasy" });
+    const book = await request(app)
+      .post(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${alice.token}`)
+      .send({ title: "Dune", author: "Frank Herbert" });
+    expect(book.body.isRead).toBe(false);
+
+    const response = await request(app)
+      .patch(`/books/${book.body.id as string}`)
+      .set("Authorization", `Bearer ${alice.token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.isRead).toBe(true);
+
+    const list = await request(app)
+      .get(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${alice.token}`);
+    expect(list.body[0].isRead).toBe(true);
+  }, 15000);
+
+  it("ac031 toggles a read book back to not-read and shows the new status", async () => {
+    const app = createApp();
+    const alice = await signedInUser(app, "alice-books-toggle2@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${alice.token}`)
+      .send({ name: "Fantasy" });
+    const book = await request(app)
+      .post(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${alice.token}`)
+      .send({ title: "1984", author: "George Orwell" });
+
+    const firstToggle = await request(app)
+      .patch(`/books/${book.body.id as string}`)
+      .set("Authorization", `Bearer ${alice.token}`);
+    expect(firstToggle.body.isRead).toBe(true);
+
+    const secondToggle = await request(app)
+      .patch(`/books/${book.body.id as string}`)
+      .set("Authorization", `Bearer ${alice.token}`);
+
+    expect(secondToggle.status).toBe(200);
+    expect(secondToggle.body.isRead).toBe(false);
+
+    const list = await request(app)
+      .get(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${alice.token}`);
+    expect(list.body[0].isRead).toBe(false);
+  }, 15000);
+
+  it("ac030 returns not found for toggling a book not owned by the caller and leaves it unchanged", async () => {
+    const app = createApp();
+    const erin = await signedInUser(app, "erin-books-toggle@example.com");
+    const frank = await signedInUser(app, "frank-books-toggle@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${erin.token}`)
+      .send({ name: "Mystery" });
+    const book = await request(app)
+      .post(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${erin.token}`)
+      .send({ title: "Gone Girl", author: "Gillian Flynn" });
+
+    const response = await request(app)
+      .patch(`/books/${book.body.id as string}`)
+      .set("Authorization", `Bearer ${frank.token}`);
+
+    expect(response.status).toBe(404);
+
+    const list = await request(app)
+      .get(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${erin.token}`);
+    expect(list.body[0].isRead).toBe(false);
+  }, 15000);
 });
 
 describe("DELETE /books/:bookId", () => {
