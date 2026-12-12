@@ -7,13 +7,19 @@
 import { randomUUID } from "node:crypto";
 
 import bcrypt from "bcryptjs";
-import { eq } from "drizzle-orm";
+import { and, eq, gt } from "drizzle-orm";
 
 import type { AuthUser } from "../api-models.js";
 import { db } from "../db.js";
 import { sessions, users } from "../schema.js";
 
 const HASH_ROUNDS = 10;
+
+/** How long an issued session stays usable, from `SESSION_TIMEOUT_MINUTES`. */
+function sessionTimeoutMinutes(): number {
+  const raw = Number(process.env.SESSION_TIMEOUT_MINUTES);
+  return Number.isFinite(raw) && raw > 0 ? raw : 30;
+}
 
 /** True when an account already exists for this email. */
 export async function emailIsTaken(email: string): Promise<boolean> {
@@ -43,8 +49,15 @@ export async function registerUser(
 export async function issueSession(userId: string): Promise<string> {
   const database = await db();
   const token = randomUUID();
-  await database.insert(sessions).values({ token, userId });
+  const expiresAt = new Date(Date.now() + sessionTimeoutMinutes() * 60_000);
+  await database.insert(sessions).values({ token, userId, expiresAt });
   return token;
+}
+
+/** Revokes a session token server-side: once removed, it is found by nothing. */
+export async function revokeSession(token: string): Promise<void> {
+  const database = await db();
+  await database.delete(sessions).where(eq(sessions.token, token));
 }
 
 /**
@@ -76,7 +89,7 @@ export async function userFromToken(token: string | undefined): Promise<AuthUser
     .select({ id: users.id, email: users.email })
     .from(sessions)
     .innerJoin(users, eq(sessions.userId, users.id))
-    .where(eq(sessions.token, token))
+    .where(and(eq(sessions.token, token), gt(sessions.expiresAt, new Date())))
     .limit(1);
   return rows[0] ?? null;
 }

@@ -180,6 +180,13 @@ export interface components {
             /** @description The password to sign in with */
             password: string;
         };
+        LogoutOut: {
+            /**
+             * @description Confirms the session was ended
+             * @example signed out
+             */
+            message: string;
+        };
         RegisterOut: {
             /** @description An opaque session token to send as the bearer on later calls */
             token: string;
@@ -245,15 +252,22 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Not implemented yet */
+            /** @description Session ended */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: string;
-                    };
+                    "application/json": components["schemas"]["LogoutOut"];
+                };
+            };
+            /** @description sign in required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };

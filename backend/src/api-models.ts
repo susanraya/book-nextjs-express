@@ -51,6 +51,16 @@ export const RegisterOut = z
   .openapi("RegisterOut");
 export type RegisterOut = z.infer<typeof RegisterOut>;
 
+/** The response of POST /auth/logout: confirms the session was ended. */
+export const LogoutOut = z
+  .object({
+    message: z
+      .string()
+      .openapi({ description: "Confirms the session was ended", example: "signed out" }),
+  })
+  .openapi("LogoutOut");
+export type LogoutOut = z.infer<typeof LogoutOut>;
+
 /** The body of POST /auth/login. */
 export const LoginIn = z
   .object({

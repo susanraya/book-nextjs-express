@@ -73,6 +73,19 @@
           "password"
         ]
       },
+      "LogoutOut": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "Confirms the session was ended",
+            "example": "signed out"
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
       "RegisterOut": {
         "type": "object",
         "properties": {
@@ -155,14 +168,21 @@
         "summary": "Sign out: revokes the current session token server-side.",
         "responses": {
           "200": {
-            "description": "Not implemented yet",
+            "description": "Session ended",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": {
-                    "type": "string"
-                  }
+                  "$ref": "#/components/schemas/LogoutOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }

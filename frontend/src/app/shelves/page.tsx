@@ -9,6 +9,8 @@ import * as UI from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
+import { clearSessionToken } from "@/lib/api";
+import { api } from "@/api/client";
 import { DataList } from "@/blocks";
 
 const { Button, Input, Label } = UI;
@@ -58,8 +60,23 @@ export default function Screen() {
     body: "The link you followed points to a shelf on another account, or to one that was deleted. Nothing was opened.",
   });
   const [pendingDelete, setPendingDelete] = React.useState(null);
+  const [signingOut, setSigningOut] = React.useState(false);
   const cancelRef = React.useRef(null);
   const nameRef = React.useRef(null);
+
+  async function signOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await api.POST("/auth/logout");
+    } catch {
+      // Even if the request fails, the session ends locally and the visitor
+      // is sent back to the sign-in page: there is nothing to retry here.
+    } finally {
+      clearSessionToken();
+      navigate("sign-in");
+    }
+  }
 
   React.useEffect(() => {
     if (!pendingDelete) return undefined;
@@ -195,8 +212,9 @@ export default function Screen() {
             <span style={{ color: fg }}>{ACCOUNT.email}</span>
           </p>
           <Button
-            onClick={() => navigate("sign-in")}
-            className="shelf-focus h-11 rounded-full px-4 transition-colors duration-200"
+            onClick={signOut}
+            disabled={signingOut}
+            className="shelf-focus h-11 rounded-full px-4 transition-colors duration-200 disabled:opacity-50"
             style={{
               fontSize: 14,
               backgroundColor: "transparent",

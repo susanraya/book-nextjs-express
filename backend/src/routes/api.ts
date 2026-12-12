@@ -8,8 +8,8 @@
  */
 import { Router } from "express";
 
-import { AuthUser, ErrorResponse, LoginIn, LoginOut } from "../api-models.js";
-import { signIn, userFromToken } from "../auth/service.js";
+import { AuthUser, ErrorResponse, LoginIn, LoginOut, LogoutOut } from "../api-models.js";
+import { revokeSession, signIn, userFromToken } from "../auth/service.js";
 import { ERRORS } from "../errors.js";
 import { registry, stubResponses } from "../openapi.js";
 import { notImplemented } from "../stubs.js";
@@ -64,10 +64,28 @@ registry.registerPath({
   path: "/auth/logout",
   operationId: "post_auth_logout",
   summary: "Sign out: revokes the current session token server-side.",
-  responses: stubResponses,
+  responses: {
+    200: {
+      description: "Session ended",
+      content: { "application/json": { schema: LogoutOut } },
+    },
+    401: {
+      description: ERRORS.UNAUTHORIZED.message,
+      content: { "application/json": { schema: ErrorResponse } },
+    },
+  },
 });
-router.post("/auth/logout", (_req, res) => {
-  res.json(notImplemented("POST /auth/logout"));
+router.post("/auth/logout", async (req, res) => {
+  const header = req.header("authorization") ?? "";
+  const token = header.startsWith("Bearer ") ? header.slice("Bearer ".length) : undefined;
+  const user = await userFromToken(token);
+  if (!user || !token) {
+    res.status(ERRORS.UNAUTHORIZED.status).json({ error: ERRORS.UNAUTHORIZED.message });
+    return;
+  }
+
+  await revokeSession(token);
+  res.json({ message: "signed out" });
 });
 
 /** Returns the signed-in user; used to confirm a valid session and gate the SPA. */
