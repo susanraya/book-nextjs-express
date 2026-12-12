@@ -1,0 +1,200 @@
+/**
+ * US-009.1: Shelf creation and listing API.
+ *
+ * Covers AC-015 (a valid, unique name creates a shelf that appears in the user's list)
+ * and AC-016 (an empty or over-length name is rejected and no shelf is created).
+ */
+import request from "supertest";
+import { describe, expect, it } from "vitest";
+
+import { createApp } from "../../src/app.js";
+
+function randomPw(): string {
+  return `Pw-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+}
+
+async function signedInToken(app: ReturnType<typeof createApp>, email: string): Promise<string> {
+  const pw = randomPw();
+  const response = await request(app).post("/auth/register").send({ email, password: pw });
+  return response.body.token as string;
+}
+
+describe("GET /shelves", () => {
+  it("ac015 rejects a request with no session", async () => {
+    const app = createApp();
+
+    const response = await request(app).get("/shelves");
+
+    expect(response.status).toBe(401);
+  }, 15000);
+
+  it("ac015 only lists the signed-in user's own shelves", async () => {
+    const app = createApp();
+    const tokA = await signedInToken(app, "alice@example.com");
+    const tokB = await signedInToken(app, "bob@example.com");
+
+    await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tokA}`)
+      .send({ name: "Alice's Shelf" });
+
+    const responseB = await request(app).get("/shelves").set("Authorization", `Bearer ${tokB}`);
+
+    expect(responseB.status).toBe(200);
+    expect(responseB.body).toEqual([]);
+  }, 25000);
+});
+
+describe("POST /shelves", () => {
+  it("ac015 creates a shelf with a valid unique name and it appears in the list", async () => {
+    const app = createApp();
+    const tok = await signedInToken(app, "maria@example.com");
+
+    const createResponse = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ name: "Classic Novels" });
+
+    expect(createResponse.status).toBe(201);
+    expect(createResponse.body.name).toBe("Classic Novels");
+    expect(typeof createResponse.body.id).toBe("string");
+
+    const listResponse = await request(app).get("/shelves").set("Authorization", `Bearer ${tok}`);
+    expect(listResponse.status).toBe(200);
+    expect(listResponse.body).toHaveLength(1);
+    expect(listResponse.body[0].name).toBe("Classic Novels");
+  }, 15000);
+
+  it("ac015 rejects a name the user already uses and creates no shelf", async () => {
+    const app = createApp();
+    const tok = await signedInToken(app, "mystery@example.com");
+
+    await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ name: "Mystery Classics" });
+
+    const duplicate = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ name: "Mystery Classics" });
+
+    expect(duplicate.status).toBe(409);
+
+    const listResponse = await request(app).get("/shelves").set("Authorization", `Bearer ${tok}`);
+    expect(listResponse.body).toHaveLength(1);
+  }, 15000);
+
+  it("ac015 allows two different users to each have a shelf with the same name", async () => {
+    const app = createApp();
+    const tokA = await signedInToken(app, "carla@example.com");
+    const tokB = await signedInToken(app, "dave@example.com");
+
+    const responseA = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tokA}`)
+      .send({ name: "To Read" });
+    const responseB = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tokB}`)
+      .send({ name: "To Read" });
+
+    expect(responseA.status).toBe(201);
+    expect(responseB.status).toBe(201);
+  }, 15000);
+
+  it("ac016 rejects an empty name and creates no shelf", async () => {
+    const app = createApp();
+    const tok = await signedInToken(app, "empty@example.com");
+
+    const response = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ name: "" });
+
+    expect(response.status).toBe(400);
+
+    const listResponse = await request(app).get("/shelves").set("Authorization", `Bearer ${tok}`);
+    expect(listResponse.body).toEqual([]);
+  }, 15000);
+
+  it("ac016 rejects a name longer than 100 characters and creates no shelf", async () => {
+    const app = createApp();
+    const tok = await signedInToken(app, "toolong@example.com");
+
+    const response = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ name: "A".repeat(101) });
+
+    expect(response.status).toBe(400);
+
+    const listResponse = await request(app).get("/shelves").set("Authorization", `Bearer ${tok}`);
+    expect(listResponse.body).toEqual([]);
+  }, 15000);
+
+  it("ac016 accepts a name of exactly 100 characters", async () => {
+    const app = createApp();
+    const tok = await signedInToken(app, "exact@example.com");
+
+    const response = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ name: "B".repeat(100) });
+
+    expect(response.status).toBe(201);
+  }, 15000);
+
+  it("ac015 rejects a request with no session and creates no shelf", async () => {
+    const app = createApp();
+
+    const response = await request(app).post("/shelves").send({ name: "Orphan Shelf" });
+
+    expect(response.status).toBe(401);
+  }, 15000);
+
+  it("ac017 rejects a second shelf with a name this user already has", async () => {
+    const app = createApp();
+    const tok = await signedInToken(app, "maria-ac017@example.com");
+
+    const first = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ name: "Fiction" });
+    expect(first.status).toBe(201);
+
+    const second = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ name: "Fiction" });
+
+    expect(second.status).toBe(409);
+    expect(second.body.error).toBe("you already have a shelf with this name");
+
+    const listResponse = await request(app).get("/shelves").set("Authorization", `Bearer ${tok}`);
+    expect(listResponse.body).toHaveLength(1);
+  }, 15000);
+
+  it("ac018 allows a different user to create a shelf with a name already taken by another user", async () => {
+    const app = createApp();
+    const tokMaria = await signedInToken(app, "maria-ac018@example.com");
+    const tokLuis = await signedInToken(app, "luis-ac018@example.com");
+
+    const mariaShelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tokMaria}`)
+      .send({ name: "Fiction" });
+    expect(mariaShelf.status).toBe(201);
+
+    const luisShelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tokLuis}`)
+      .send({ name: "Fiction" });
+    expect(luisShelf.status).toBe(201);
+    expect(luisShelf.body.id).not.toBe(mariaShelf.body.id);
+
+    const luisList = await request(app).get("/shelves").set("Authorization", `Bearer ${tokLuis}`);
+    expect(luisList.body).toHaveLength(1);
+    expect(luisList.body[0].name).toBe("Fiction");
+  }, 15000);
+});
