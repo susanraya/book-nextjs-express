@@ -120,6 +120,51 @@
           "email",
           "password"
         ]
+      },
+      "ShelfListOut": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/ShelfOut"
+        }
+      },
+      "ShelfOut": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The shelf's id"
+          },
+          "name": {
+            "type": "string",
+            "description": "The shelf's name",
+            "example": "Classic Novels"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the shelf was created"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "createdAt"
+        ]
+      },
+      "ShelfIn": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The shelf's name, non-empty and up to 100 characters"
+          }
+        },
+        "required": [
+          "name"
+        ]
       }
     },
     "parameters": {}
@@ -211,46 +256,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/shelves": {
-      "get": {
-        "operationId": "get_shelves",
-        "summary": "List the signed-in user's own shelves only.",
-        "responses": {
-          "200": {
-            "description": "Not implemented yet",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": {
-                    "type": "string"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "operationId": "post_shelves",
-        "summary": "Create a shelf with a non-empty name up to 100 characters, unique per user.",
-        "responses": {
-          "200": {
-            "description": "Not implemented yet",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": {
-                    "type": "string"
-                  }
                 }
               }
             }
@@ -395,6 +400,89 @@
           },
           "409": {
             "description": "email already in use",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/shelves": {
+      "get": {
+        "operationId": "get_shelves",
+        "summary": "List the signed-in user's own shelves only.",
+        "responses": {
+          "200": {
+            "description": "The signed-in user's shelves",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShelfListOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "post_shelves",
+        "summary": "Create a shelf with a non-empty name up to 100 characters, unique per user.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShelfIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Shelf created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShelfOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "name must be non-empty and 100 characters or fewer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "you already have a shelf with this name",
             "content": {
               "application/json": {
                 "schema": {

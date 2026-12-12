@@ -11,6 +11,7 @@ import express, { type Express } from "express";
 
 import { router as apiRouter } from "./routes/api.js";
 import { router as authRouter } from "./routes/auth.js";
+import { router as shelvesRouter } from "./routes/shelves.js";
 
 export function createApp(): Express {
   const app = express();
@@ -32,6 +33,7 @@ export function createApp(): Express {
   });
 
   app.use(authRouter);
+  app.use(shelvesRouter);
   app.use(apiRouter);
 
   return app;

@@ -21,6 +21,14 @@ export const ERRORS = {
     status: 401,
     message: "sign in required",
   },
+  INVALID_SHELF_NAME: {
+    status: 400,
+    message: "name must be non-empty and 100 characters or fewer",
+  },
+  SHELF_NAME_IN_USE: {
+    status: 409,
+    message: "you already have a shelf with this name",
+  },
 } as const;
 
 export type ErrorCode = keyof typeof ERRORS;

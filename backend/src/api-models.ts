@@ -80,3 +80,29 @@ export const LoginOut = z
   })
   .openapi("LoginOut");
 export type LoginOut = z.infer<typeof LoginOut>;
+
+/** A shelf belonging to the signed-in user. */
+export const ShelfOut = z
+  .object({
+    id: z.string().uuid().openapi({ description: "The shelf's id" }),
+    name: z.string().openapi({ description: "The shelf's name", example: "Classic Novels" }),
+    createdAt: z.string().datetime().openapi({ description: "When the shelf was created" }),
+  })
+  .openapi("ShelfOut");
+export type ShelfOut = z.infer<typeof ShelfOut>;
+
+/** The response of GET /shelves: the signed-in user's own shelves. */
+export const ShelfListOut = z.array(ShelfOut).openapi("ShelfListOut");
+export type ShelfListOut = z.infer<typeof ShelfListOut>;
+
+/** The body of POST /shelves. */
+export const ShelfIn = z
+  .object({
+    name: z
+      .string()
+      .min(1)
+      .max(100)
+      .openapi({ description: "The shelf's name, non-empty and up to 100 characters" }),
+  })
+  .openapi("ShelfIn");
+export type ShelfIn = z.infer<typeof ShelfIn>;

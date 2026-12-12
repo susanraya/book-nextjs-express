@@ -116,30 +116,6 @@ router.get("/me", async (req, res) => {
   res.json(user);
 });
 
-/** List the signed-in user's own shelves only. */
-registry.registerPath({
-  method: "get",
-  path: "/shelves",
-  operationId: "get_shelves",
-  summary: "List the signed-in user's own shelves only.",
-  responses: stubResponses,
-});
-router.get("/shelves", (_req, res) => {
-  res.json(notImplemented("GET /shelves"));
-});
-
-/** Create a shelf with a non-empty name up to 100 characters, unique per user. */
-registry.registerPath({
-  method: "post",
-  path: "/shelves",
-  operationId: "post_shelves",
-  summary: "Create a shelf with a non-empty name up to 100 characters, unique per user.",
-  responses: stubResponses,
-});
-router.post("/shelves", (_req, res) => {
-  res.json(notImplemented("POST /shelves"));
-});
-
 /** Delete one of the user's shelves, cascading to its books. A shelf not owned by the user returns 'not found'. The confirmation prompt is handled in the UI. */
 registry.registerPath({
   method: "delete",

@@ -25,3 +25,13 @@ export const sessions = pgTable("sessions", {
     .references(() => users.id),
   expiresAt: timestamp("expires_at", { mode: "date" }).notNull(),
 });
+
+/** A shelf belonging to a user; its name is unique per owner (enforced in the service). */
+export const shelves = pgTable("shelves", {
+  id: uuid("id").primaryKey(),
+  userId: uuid("user_id")
+    .notNull()
+    .references(() => users.id),
+  name: text("name").notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull(),
+});
