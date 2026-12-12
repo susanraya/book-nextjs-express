@@ -8,7 +8,7 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 
 import { createApp } from "../../src/app.js";
-import { bookOwnerId, shelfOwnerId } from "../../src/services/books.js";
+import { bookOwnerId, maxBooksPerShelf, shelfOwnerId } from "../../src/services/books.js";
 
 function randomPw(): string {
   return `Pw-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
@@ -112,6 +112,157 @@ describe("GET /shelves/:shelfId/books", () => {
     const list = await request(app)
       .get(`/shelves/${bobShelf.body.id as string}/books`)
       .set("Authorization", `Bearer ${bob.token}`);
+    expect(list.body).toEqual([]);
+  }, 15000);
+});
+
+describe("POST /shelves/:shelfId/books", () => {
+  it("ac023 adds a not-read book with a valid title and author to the shelf's list", async () => {
+    const app = createApp();
+    const alice = await signedInUser(app, "alice-books-add1@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${alice.token}`)
+      .send({ name: "Fantasy" });
+
+    const created = await request(app)
+      .post(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${alice.token}`)
+      .send({ title: "Dune", author: "Frank Herbert" });
+
+    expect(created.status).toBe(201);
+    expect(created.body.title).toBe("Dune");
+    expect(created.body.author).toBe("Frank Herbert");
+    expect(created.body.isRead).toBe(false);
+
+    const list = await request(app)
+      .get(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${alice.token}`);
+
+    expect(list.body).toHaveLength(1);
+    expect(list.body[0].title).toBe("Dune");
+    expect(list.body[0].author).toBe("Frank Herbert");
+    expect(list.body[0].isRead).toBe(false);
+  }, 15000);
+
+  it("ac023 rejects adding a book once the shelf has reached its capacity", async () => {
+    const app = createApp();
+    const alice = await signedInUser(app, "alice-books-full@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${alice.token}`)
+      .send({ name: "Full Shelf" });
+
+    const limit = maxBooksPerShelf();
+    for (let i = 0; i < limit; i += 1) {
+      const response = await request(app)
+        .post(`/shelves/${shelf.body.id as string}/books`)
+        .set("Authorization", `Bearer ${alice.token}`)
+        .send({ title: `Book ${i}`, author: "Some Author" });
+      expect(response.status).toBe(201);
+    }
+
+    const rejected = await request(app)
+      .post(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${alice.token}`)
+      .send({ title: "One More", author: "Some Author" });
+
+    expect(rejected.status).toBe(409);
+
+    const list = await request(app)
+      .get(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${alice.token}`);
+    expect(list.body).toHaveLength(limit);
+    expect(list.body.some((book: { title: string }) => book.title === "One More")).toBe(false);
+  }, 30000);
+
+  it("ac024 rejects a book with an empty title and adds nothing", async () => {
+    const app = createApp();
+    const alice = await signedInUser(app, "alice-books-notitle@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${alice.token}`)
+      .send({ name: "Classics" });
+
+    const response = await request(app)
+      .post(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${alice.token}`)
+      .send({ title: "", author: "Isaac Asimov" });
+
+    expect(response.status).toBe(400);
+
+    const list = await request(app)
+      .get(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${alice.token}`);
+    expect(list.body).toEqual([]);
+  }, 15000);
+
+  it("ac024 rejects a book with an empty author and adds nothing", async () => {
+    const app = createApp();
+    const alice = await signedInUser(app, "alice-books-noauthor@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${alice.token}`)
+      .send({ name: "Classics 2" });
+
+    const response = await request(app)
+      .post(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${alice.token}`)
+      .send({ title: "Foundation", author: "" });
+
+    expect(response.status).toBe(400);
+
+    const list = await request(app)
+      .get(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${alice.token}`);
+    expect(list.body).toEqual([]);
+  }, 15000);
+
+  it("ac025 rejects a book whose title exceeds 255 characters and adds nothing", async () => {
+    const app = createApp();
+    const alice = await signedInUser(app, "alice-books-longtitle@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${alice.token}`)
+      .send({ name: "Longform" });
+
+    const response = await request(app)
+      .post(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${alice.token}`)
+      .send({ title: "x".repeat(256), author: "Jane Doe" });
+
+    expect(response.status).toBe(400);
+
+    const list = await request(app)
+      .get(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${alice.token}`);
+    expect(list.body).toEqual([]);
+  }, 15000);
+
+  it("ac025 rejects a book whose author exceeds 255 characters and adds nothing", async () => {
+    const app = createApp();
+    const alice = await signedInUser(app, "alice-books-longauthor@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${alice.token}`)
+      .send({ name: "Longform 2" });
+
+    const response = await request(app)
+      .post(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${alice.token}`)
+      .send({ title: "Short Title", author: "y".repeat(256) });
+
+    expect(response.status).toBe(400);
+
+    const list = await request(app)
+      .get(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${alice.token}`);
     expect(list.body).toEqual([]);
   }, 15000);
 });
