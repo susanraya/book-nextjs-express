@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
+import { useEffect } from "react";
 
 import "@/index.css";
+
+import { useAuthGuard } from "@/lib/auth-guard";
 
 const LINKS = [
   { href: "/shelves", label: "My shelves" },
@@ -29,13 +32,25 @@ const STANDALONE = ["/sign-in"];
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const standalone = STANDALONE.some((path) => samePath(pathname, path));
+  const { status } = useAuthGuard(pathname);
+
+  useEffect(() => {
+    if (!standalone && status === "signed-out") router.push("/sign-in");
+  }, [standalone, status, router]);
+
   return (
     <html lang="en">
       <body>
         <title>{"book nextjs express"}</title>
         {standalone ? (
           children
+        ) : status !== "authenticated" ? (
+          // AC-008: no protected screen or its data renders while the session is
+          // unconfirmed, and none renders once it is known to be signed out (the
+          // redirect above is already under way).
+          <div className="flex min-h-screen items-center justify-center" />
         ) : (
           <div className="flex min-h-screen">
             <aside
