@@ -86,6 +86,48 @@
           "message"
         ]
       },
+      "BookListOut": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/BookOut"
+        }
+      },
+      "BookOut": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The book's id"
+          },
+          "title": {
+            "type": "string",
+            "description": "The book's title",
+            "example": "Gone Girl"
+          },
+          "author": {
+            "type": "string",
+            "description": "The book's author",
+            "example": "Gillian Flynn"
+          },
+          "isRead": {
+            "type": "boolean",
+            "description": "Whether the book has been marked as read"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the book was added to the shelf"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "author",
+          "isRead",
+          "createdAt"
+        ]
+      },
       "RegisterOut": {
         "type": "object",
         "properties": {
@@ -290,14 +332,31 @@
         "summary": "List the books on one of the user's shelves, newest-first, each with title, author and read status. An empty shelf returns an empty list. A shelf not owned returns 'not found'.",
         "responses": {
           "200": {
-            "description": "Not implemented yet",
+            "description": "The shelf's books, newest-first",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "additionalProperties": {
-                    "type": "string"
-                  }
+                  "$ref": "#/components/schemas/BookListOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "sign in required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -482,7 +541,7 @@
             }
           },
           "409": {
-            "description": "you already have a shelf with this name",
+            "description": "this name is already taken",
             "content": {
               "application/json": {
                 "schema": {

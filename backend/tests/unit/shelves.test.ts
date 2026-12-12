@@ -28,6 +28,28 @@ describe("GET /shelves", () => {
     expect(response.status).toBe(401);
   }, 15000);
 
+  it("ac012 only shelves I created are listed and no other user's shelves appear", async () => {
+    const app = createApp();
+    const tokA = await signedInToken(app, "petra@example.com");
+    const tokB = await signedInToken(app, "quinn@example.com");
+
+    await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tokA}`)
+      .send({ name: "Fiction" });
+    await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tokB}`)
+      .send({ name: "Mystery" });
+
+    const listA = await request(app).get("/shelves").set("Authorization", `Bearer ${tokA}`);
+
+    expect(listA.status).toBe(200);
+    expect(listA.body).toHaveLength(1);
+    expect(listA.body[0].name).toBe("Fiction");
+    expect(listA.body.some((s: { name: string }) => s.name === "Mystery")).toBe(false);
+  }, 15000);
+
   it("ac015 only lists the signed-in user's own shelves", async () => {
     const app = createApp();
     const tokA = await signedInToken(app, "alice@example.com");

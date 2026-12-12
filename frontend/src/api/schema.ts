@@ -187,6 +187,31 @@ export interface components {
              */
             message: string;
         };
+        BookListOut: components["schemas"]["BookOut"][];
+        BookOut: {
+            /**
+             * Format: uuid
+             * @description The book's id
+             */
+            id: string;
+            /**
+             * @description The book's title
+             * @example Gone Girl
+             */
+            title: string;
+            /**
+             * @description The book's author
+             * @example Gillian Flynn
+             */
+            author: string;
+            /** @description Whether the book has been marked as read */
+            isRead: boolean;
+            /**
+             * Format: date-time
+             * @description When the book was added to the shelf
+             */
+            createdAt: string;
+        };
         RegisterOut: {
             /** @description An opaque session token to send as the bearer on later calls */
             token: string;
@@ -354,15 +379,31 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Not implemented yet */
+            /** @description The shelf's books, newest-first */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: string;
-                    };
+                    "application/json": components["schemas"]["BookListOut"];
+                };
+            };
+            /** @description sign in required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -544,7 +585,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description you already have a shelf with this name */
+            /** @description this name is already taken */
             409: {
                 headers: {
                     [name: string]: unknown;

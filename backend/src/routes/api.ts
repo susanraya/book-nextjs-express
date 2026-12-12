@@ -9,7 +9,14 @@
 import { Router } from "express";
 import { z } from "zod";
 
-import { AuthUser, ErrorResponse, LoginIn, LoginOut, LogoutOut } from "../api-models.js";
+import {
+  AuthUser,
+  BookListOut,
+  ErrorResponse,
+  LoginIn,
+  LoginOut,
+  LogoutOut,
+} from "../api-models.js";
 import { revokeSession, signIn, userFromToken } from "../auth/service.js";
 import {
   countBooks,
@@ -155,7 +162,20 @@ registry.registerPath({
   operationId: "get_shelves_shelfid_books",
   summary:
     "List the books on one of the user's shelves, newest-first, each with title, author and read status. An empty shelf returns an empty list. A shelf not owned returns 'not found'.",
-  responses: stubResponses,
+  responses: {
+    200: {
+      description: "The shelf's books, newest-first",
+      content: { "application/json": { schema: BookListOut } },
+    },
+    401: {
+      description: ERRORS.UNAUTHORIZED.message,
+      content: { "application/json": { schema: ErrorResponse } },
+    },
+    404: {
+      description: ERRORS.NOT_FOUND.message,
+      content: { "application/json": { schema: ErrorResponse } },
+    },
+  },
 });
 router.get("/shelves/:shelfId/books", async (req, res) => {
   const user = await userFromToken(bearerToken(req));
@@ -166,7 +186,7 @@ router.get("/shelves/:shelfId/books", async (req, res) => {
 
   const ownerId = await shelfOwnerId(req.params.shelfId);
   if (!ownerId || ownerId !== user.id) {
-    res.status(404).json({ error: "not found" });
+    res.status(ERRORS.NOT_FOUND.status).json({ error: ERRORS.NOT_FOUND.message });
     return;
   }
 

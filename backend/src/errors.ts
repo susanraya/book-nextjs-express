@@ -29,6 +29,10 @@ export const ERRORS = {
     status: 409,
     message: "this name is already taken",
   },
+  NOT_FOUND: {
+    status: 404,
+    message: "not found",
+  },
 } as const;
 
 export type ErrorCode = keyof typeof ERRORS;
