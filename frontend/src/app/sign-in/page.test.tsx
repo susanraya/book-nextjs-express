@@ -155,3 +155,14 @@ describe("Sign in / Create account - sign in", () => {
     expect(push).not.toHaveBeenCalled();
   });
 });
+
+describe("Sign in / Create account - no password reset", () => {
+  it("[AC-011] offers no 'forgot password' or recovery-email link on the sign-in page", () => {
+    render(<Page />);
+
+    expect(screen.queryByText("Forgot password?")).not.toBeInTheDocument();
+    expect(screen.queryByText(/forgot password/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /reset|recover/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /reset|recover/i })).not.toBeInTheDocument();
+  });
+});
