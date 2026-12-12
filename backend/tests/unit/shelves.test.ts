@@ -254,6 +254,94 @@ describe("POST /shelves", () => {
     expect(response.status).toBe(401);
   }, 15000);
 
+  it("ac020 deleting a shelf with books permanently removes the shelf and its books", async () => {
+    const app = createApp();
+    const tok = await signedInToken(app, "shelf-del-cascade@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ name: "Sci-Fi Favorites" });
+    await request(app)
+      .post(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ title: "Dune", author: "Frank Herbert" });
+    await request(app)
+      .post(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ title: "Foundation", author: "Isaac Asimov" });
+
+    const response = await request(app)
+      .delete(`/shelves/${shelf.body.id as string}`)
+      .set("Authorization", `Bearer ${tok}`);
+    expect(response.status).toBe(200);
+
+    const list = await request(app).get("/shelves").set("Authorization", `Bearer ${tok}`);
+    expect(list.body).toEqual([]);
+
+    const books = await request(app)
+      .get(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${tok}`);
+    expect(books.status).toBe(404);
+  }, 15000);
+
+  it("ac020 does not delete or affect a shelf owned by another user", async () => {
+    const app = createApp();
+    const tokOwner = await signedInToken(app, "mystery-owner@example.com");
+    const tokOther = await signedInToken(app, "mystery-other@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tokOwner}`)
+      .send({ name: "Mystery Picks" });
+    await request(app)
+      .post(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${tokOwner}`)
+      .send({ title: "The Silent Patient", author: "Alex Michaelides" });
+
+    const response = await request(app)
+      .delete(`/shelves/${shelf.body.id as string}`)
+      .set("Authorization", `Bearer ${tokOther}`);
+    expect(response.status).toBe(404);
+
+    const list = await request(app).get("/shelves").set("Authorization", `Bearer ${tokOwner}`);
+    expect(list.body).toHaveLength(1);
+
+    const books = await request(app)
+      .get(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${tokOwner}`);
+    expect(books.body).toHaveLength(1);
+  }, 15000);
+
+  it("ac022 a deleted shelf cannot be found or restored by repeating the delete", async () => {
+    const app = createApp();
+    const tok = await signedInToken(app, "history-vault@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ name: "History Vault" });
+    await request(app)
+      .post(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ title: "Sapiens", author: "Yuval Noah Harari" });
+
+    const first = await request(app)
+      .delete(`/shelves/${shelf.body.id as string}`)
+      .set("Authorization", `Bearer ${tok}`);
+    expect(first.status).toBe(200);
+
+    const booksAfter = await request(app)
+      .get(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${tok}`);
+    expect(booksAfter.status).toBe(404);
+
+    const second = await request(app)
+      .delete(`/shelves/${shelf.body.id as string}`)
+      .set("Authorization", `Bearer ${tok}`);
+    expect(second.status).toBe(404);
+  }, 15000);
+
   it("ac018 allows a different user to create a shelf with a name already taken by another user", async () => {
     const app = createApp();
     const tokMaria = await signedInToken(app, "maria-ac018@example.com");

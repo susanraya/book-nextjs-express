@@ -11,10 +11,12 @@ vi.mock("next/navigation", () => ({
 
 const getMock = vi.fn();
 const postMock = vi.fn();
+const deleteMock = vi.fn();
 vi.mock("@/api/client", () => ({
   api: {
     GET: (...args: unknown[]) => getMock(...args),
     POST: (...args: unknown[]) => postMock(...args),
+    DELETE: (...args: unknown[]) => deleteMock(...args),
   },
 }));
 
@@ -43,6 +45,7 @@ describe("My shelves", () => {
   beforeEach(() => {
     getMock.mockReset();
     postMock.mockReset();
+    deleteMock.mockReset();
     clearSessionTokenMock.mockReset();
     push.mockReset();
     listShelvesOk([]);
@@ -259,6 +262,81 @@ describe("My shelves", () => {
       expect(
         screen.queryByText('That name is taken. You already have a shelf called "Summer picks".'),
       ).not.toBeInTheDocument();
+    });
+  });
+
+  describe("deleting a shelf", () => {
+    const shelf = {
+      id: "11111111-1111-1111-1111-111111111111",
+      name: "Night reading",
+      createdAt: "2026-12-09T00:00:00.000Z",
+    };
+
+    it("[AC-020] confirms before deleting, then deletes the shelf and removes it and its books from view", async () => {
+      listShelvesOk([shelf]);
+      deleteMock.mockResolvedValue({ data: { message: "shelf deleted" }, error: undefined });
+
+      render(<Page />);
+      expect(await screen.findByText("Night reading")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Delete Night reading" }));
+
+      expect(await screen.findByText('Delete "Night reading"?')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Delete shelf" }));
+
+      await waitFor(() => expect(deleteMock).toHaveBeenCalledWith("/shelves/" + shelf.id));
+      await waitFor(() => expect(screen.queryByText("Night reading")).not.toBeInTheDocument());
+      expect(await screen.findByText('Shelf "Night reading" deleted')).toBeInTheDocument();
+    });
+
+    it("[AC-021] leaves the shelf unchanged when I cancel at the confirmation prompt", async () => {
+      listShelvesOk([shelf]);
+
+      render(<Page />);
+      expect(await screen.findByText("Night reading")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Delete Night reading" }));
+      expect(await screen.findByText('Delete "Night reading"?')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Keep the shelf" }));
+
+      expect(screen.queryByText('Delete "Night reading"?')).not.toBeInTheDocument();
+      expect(screen.getByText("Night reading")).toBeInTheDocument();
+      expect(deleteMock).not.toHaveBeenCalled();
+    });
+
+    it("[AC-022] offers no undo or trash option after a shelf has been deleted", async () => {
+      listShelvesOk([shelf]);
+      deleteMock.mockResolvedValue({ data: { message: "shelf deleted" }, error: undefined });
+
+      render(<Page />);
+      expect(await screen.findByText("Night reading")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Delete Night reading" }));
+      fireEvent.click(screen.getByRole("button", { name: "Delete shelf" }));
+
+      expect(await screen.findByText('Shelf "Night reading" deleted')).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /undo/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: /trash/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /restore/i })).not.toBeInTheDocument();
+    });
+
+    it("[AC-020] shows an error notice and keeps the shelf when the delete call fails", async () => {
+      listShelvesOk([shelf]);
+      deleteMock.mockResolvedValue({
+        data: undefined,
+        error: { error: "not found" },
+      });
+
+      render(<Page />);
+      expect(await screen.findByText("Night reading")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Delete Night reading" }));
+      fireEvent.click(screen.getByRole("button", { name: "Delete shelf" }));
+
+      expect(await screen.findByText("The shelf was not deleted")).toBeInTheDocument();
+      expect(screen.getByText("Night reading")).toBeInTheDocument();
     });
   });
 

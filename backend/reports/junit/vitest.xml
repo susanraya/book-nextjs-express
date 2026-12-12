@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="27" failures="18" errors="0" time="21.697">
-    <testsuite name="tests/database.test.ts" timestamp="2026-12-12T22:35:36.203Z" hostname="d81ef6897c1f" tests="3" failures="0" errors="0" skipped="0" time="0.001881209">
-        <testcase classname="tests/database.test.ts" name="databaseUrl &gt; drops the driver part the platform writes" time="0.000627584">
+<testsuites name="vitest tests" tests="28" failures="19" errors="0" time="19.214">
+    <testsuite name="tests/database.test.ts" timestamp="2026-12-12T22:43:30.423Z" hostname="0fdd067f0c48" tests="3" failures="0" errors="0" skipped="0" time="0.002065125">
+        <testcase classname="tests/database.test.ts" name="databaseUrl &gt; drops the driver part the platform writes" time="0.000698917">
         </testcase>
-        <testcase classname="tests/database.test.ts" name="databaseUrl &gt; refuses to guess when no database is set" time="0.000381291">
+        <testcase classname="tests/database.test.ts" name="databaseUrl &gt; refuses to guess when no database is set" time="0.000417042">
         </testcase>
-        <testcase classname="tests/database.test.ts" name="createStatements &gt; creates only tables that do not exist yet" time="0.0004125">
+        <testcase classname="tests/database.test.ts" name="createStatements &gt; creates only tables that do not exist yet" time="0.000465208">
         </testcase>
     </testsuite>
-    <testsuite name="tests/health.test.ts" timestamp="2026-12-12T22:35:36.205Z" hostname="d81ef6897c1f" tests="1" failures="1" errors="0" skipped="0" time="0">
+    <testsuite name="tests/health.test.ts" timestamp="2026-12-12T22:43:30.425Z" hostname="0fdd067f0c48" tests="1" failures="1" errors="0" skipped="0" time="0">
         <testcase classname="tests/health.test.ts" name="tests/health.test.ts" time="0">
             <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
 Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
@@ -16,85 +16,7 @@ Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/
             </failure>
         </testcase>
     </testsuite>
-    <testsuite name="tests/unit/auth-logout.test.ts" timestamp="2026-12-12T22:35:36.207Z" hostname="d81ef6897c1f" tests="1" failures="1" errors="0" skipped="0" time="0">
-        <testcase classname="tests/unit/auth-logout.test.ts" name="tests/unit/auth-logout.test.ts" time="0">
-            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
-Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
- ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
-            </failure>
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/unit/auth.service.test.ts" timestamp="2026-12-12T22:35:36.208Z" hostname="d81ef6897c1f" tests="1" failures="1" errors="0" skipped="0" time="0">
-        <testcase classname="tests/unit/auth.service.test.ts" name="tests/unit/auth.service.test.ts" time="0">
-            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
-Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
- ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
-            </failure>
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/unit/books.test.ts" timestamp="2026-12-12T22:35:36.208Z" hostname="d81ef6897c1f" tests="1" failures="1" errors="0" skipped="0" time="0">
-        <testcase classname="tests/unit/books.test.ts" name="tests/unit/books.test.ts" time="0">
-            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
-Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
- ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
-            </failure>
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/unit/me.test.ts" timestamp="2026-12-12T22:35:36.209Z" hostname="d81ef6897c1f" tests="1" failures="1" errors="0" skipped="0" time="0">
-        <testcase classname="tests/unit/me.test.ts" name="tests/unit/me.test.ts" time="0">
-            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
-Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
- ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
-            </failure>
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/unit/password.test.ts" timestamp="2026-12-12T22:35:36.210Z" hostname="d81ef6897c1f" tests="1" failures="1" errors="0" skipped="0" time="0">
-        <testcase classname="tests/unit/password.test.ts" name="tests/unit/password.test.ts" time="0">
-            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
-Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
- ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
-            </failure>
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/unit/session.test.ts" timestamp="2026-12-12T22:35:36.211Z" hostname="d81ef6897c1f" tests="6" failures="0" errors="0" skipped="0" time="6.828529378">
-        <testcase classname="tests/unit/session.test.ts" name="sessionTimeoutMinutes &gt; falls back to 30 when SESSION_TIMEOUT_MINUTES is unset or not a positive number" time="0.000637584">
-        </testcase>
-        <testcase classname="tests/unit/session.test.ts" name="sessionTimeoutMinutes &gt; reads a configured positive value" time="0.0001305">
-        </testcase>
-        <testcase classname="tests/unit/session.test.ts" name="createSession / findActiveSessionUserId &gt; ac009 finds the account id for a freshly issued, unexpired token" time="4.089214419">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/session.test.ts" name="createSession / findActiveSessionUserId &gt; ac009 treats a missing or unknown token as signed out" time="0.94124275">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/session.test.ts" name="createSession / findActiveSessionUserId &gt; ac009 treats a token past its expiry as signed out" time="0.790485333">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/session.test.ts" name="deleteSession &gt; ac009 removes the session row so it is no longer found" time="1.004681126">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/unit/shelves.test.ts" timestamp="2026-12-12T22:35:36.215Z" hostname="d81ef6897c1f" tests="1" failures="1" errors="0" skipped="0" time="0">
-        <testcase classname="tests/unit/shelves.test.ts" name="tests/unit/shelves.test.ts" time="0">
-            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
-Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
- ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
-            </failure>
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/integration/auth.login.test.ts" timestamp="2026-12-12T22:35:36.216Z" hostname="d81ef6897c1f" tests="1" failures="1" errors="0" skipped="0" time="0">
+    <testsuite name="tests/integration/auth.login.test.ts" timestamp="2026-12-12T22:43:30.427Z" hostname="0fdd067f0c48" tests="1" failures="1" errors="0" skipped="0" time="0">
         <testcase classname="tests/integration/auth.login.test.ts" name="tests/integration/auth.login.test.ts" time="0">
             <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
 Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
@@ -102,7 +24,7 @@ Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/
             </failure>
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/auth.register.test.ts" timestamp="2026-12-12T22:35:36.217Z" hostname="d81ef6897c1f" tests="1" failures="1" errors="0" skipped="0" time="0">
+    <testsuite name="tests/integration/auth.register.test.ts" timestamp="2026-12-12T22:43:30.427Z" hostname="0fdd067f0c48" tests="1" failures="1" errors="0" skipped="0" time="0">
         <testcase classname="tests/integration/auth.register.test.ts" name="tests/integration/auth.register.test.ts" time="0">
             <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
 Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
@@ -110,7 +32,7 @@ Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/
             </failure>
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/session-access.test.ts" timestamp="2026-12-12T22:35:36.218Z" hostname="d81ef6897c1f" tests="1" failures="1" errors="0" skipped="0" time="0">
+    <testsuite name="tests/integration/session-access.test.ts" timestamp="2026-12-12T22:43:30.428Z" hostname="0fdd067f0c48" tests="1" failures="1" errors="0" skipped="0" time="0">
         <testcase classname="tests/integration/session-access.test.ts" name="tests/integration/session-access.test.ts" time="0">
             <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
 Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
@@ -118,7 +40,7 @@ Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/
             </failure>
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/us003-logout.test.ts" timestamp="2026-12-12T22:35:36.220Z" hostname="d81ef6897c1f" tests="1" failures="1" errors="0" skipped="0" time="0">
+    <testsuite name="tests/integration/us003-logout.test.ts" timestamp="2026-12-12T22:43:30.429Z" hostname="0fdd067f0c48" tests="1" failures="1" errors="0" skipped="0" time="0">
         <testcase classname="tests/integration/us003-logout.test.ts" name="tests/integration/us003-logout.test.ts" time="0">
             <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
 Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
@@ -126,7 +48,7 @@ Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/
             </failure>
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/us005-session-protection.test.ts" timestamp="2026-12-12T22:35:36.220Z" hostname="d81ef6897c1f" tests="1" failures="1" errors="0" skipped="0" time="0">
+    <testsuite name="tests/integration/us005-session-protection.test.ts" timestamp="2026-12-12T22:43:30.430Z" hostname="0fdd067f0c48" tests="1" failures="1" errors="0" skipped="0" time="0">
         <testcase classname="tests/integration/us005-session-protection.test.ts" name="tests/integration/us005-session-protection.test.ts" time="0">
             <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
 Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
@@ -134,7 +56,7 @@ Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/
             </failure>
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/us006-no-password-reset.test.ts" timestamp="2026-12-12T22:35:36.221Z" hostname="d81ef6897c1f" tests="1" failures="1" errors="0" skipped="0" time="0">
+    <testsuite name="tests/integration/us006-no-password-reset.test.ts" timestamp="2026-12-12T22:43:30.431Z" hostname="0fdd067f0c48" tests="1" failures="1" errors="0" skipped="0" time="0">
         <testcase classname="tests/integration/us006-no-password-reset.test.ts" name="tests/integration/us006-no-password-reset.test.ts" time="0">
             <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
 Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
@@ -142,7 +64,7 @@ Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/
             </failure>
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/us007-own-shelves.test.ts" timestamp="2026-12-12T22:35:36.222Z" hostname="d81ef6897c1f" tests="1" failures="1" errors="0" skipped="0" time="0">
+    <testsuite name="tests/integration/us007-own-shelves.test.ts" timestamp="2026-12-12T22:43:30.432Z" hostname="0fdd067f0c48" tests="1" failures="1" errors="0" skipped="0" time="0">
         <testcase classname="tests/integration/us007-own-shelves.test.ts" name="tests/integration/us007-own-shelves.test.ts" time="0">
             <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
 Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
@@ -150,7 +72,7 @@ Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/
             </failure>
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/us008-not-found.test.ts" timestamp="2026-12-12T22:35:36.223Z" hostname="d81ef6897c1f" tests="1" failures="1" errors="0" skipped="0" time="0">
+    <testsuite name="tests/integration/us008-not-found.test.ts" timestamp="2026-12-12T22:43:30.432Z" hostname="0fdd067f0c48" tests="1" failures="1" errors="0" skipped="0" time="0">
         <testcase classname="tests/integration/us008-not-found.test.ts" name="tests/integration/us008-not-found.test.ts" time="0">
             <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
 Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
@@ -158,7 +80,7 @@ Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/
             </failure>
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/us009-shelves.test.ts" timestamp="2026-12-12T22:35:36.224Z" hostname="d81ef6897c1f" tests="1" failures="1" errors="0" skipped="0" time="0">
+    <testsuite name="tests/integration/us009-shelves.test.ts" timestamp="2026-12-12T22:43:30.433Z" hostname="0fdd067f0c48" tests="1" failures="1" errors="0" skipped="0" time="0">
         <testcase classname="tests/integration/us009-shelves.test.ts" name="tests/integration/us009-shelves.test.ts" time="0">
             <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
 Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
@@ -166,7 +88,7 @@ Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/
             </failure>
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/us010-shelf-uniqueness.test.ts" timestamp="2026-12-12T22:35:36.225Z" hostname="d81ef6897c1f" tests="1" failures="1" errors="0" skipped="0" time="0">
+    <testsuite name="tests/integration/us010-shelf-uniqueness.test.ts" timestamp="2026-12-12T22:43:30.434Z" hostname="0fdd067f0c48" tests="1" failures="1" errors="0" skipped="0" time="0">
         <testcase classname="tests/integration/us010-shelf-uniqueness.test.ts" name="tests/integration/us010-shelf-uniqueness.test.ts" time="0">
             <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
 Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
@@ -174,8 +96,94 @@ Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/
             </failure>
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/us011-no-rename.test.ts" timestamp="2026-12-12T22:35:36.226Z" hostname="d81ef6897c1f" tests="1" failures="1" errors="0" skipped="0" time="0">
+    <testsuite name="tests/integration/us011-no-rename.test.ts" timestamp="2026-12-12T22:43:30.436Z" hostname="0fdd067f0c48" tests="1" failures="1" errors="0" skipped="0" time="0">
         <testcase classname="tests/integration/us011-no-rename.test.ts" name="tests/integration/us011-no-rename.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us012-delete-shelf.test.ts" timestamp="2026-12-12T22:43:30.437Z" hostname="0fdd067f0c48" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/integration/us012-delete-shelf.test.ts" name="tests/integration/us012-delete-shelf.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/auth-logout.test.ts" timestamp="2026-12-12T22:43:30.438Z" hostname="0fdd067f0c48" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/unit/auth-logout.test.ts" name="tests/unit/auth-logout.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/auth.service.test.ts" timestamp="2026-12-12T22:43:30.439Z" hostname="0fdd067f0c48" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/unit/auth.service.test.ts" name="tests/unit/auth.service.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/books.test.ts" timestamp="2026-12-12T22:43:30.440Z" hostname="0fdd067f0c48" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/unit/books.test.ts" name="tests/unit/books.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/me.test.ts" timestamp="2026-12-12T22:43:30.441Z" hostname="0fdd067f0c48" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/unit/me.test.ts" name="tests/unit/me.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/password.test.ts" timestamp="2026-12-12T22:43:30.441Z" hostname="0fdd067f0c48" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/unit/password.test.ts" name="tests/unit/password.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/session.test.ts" timestamp="2026-12-12T22:43:30.442Z" hostname="0fdd067f0c48" tests="6" failures="0" errors="0" skipped="0" time="5.026371461">
+        <testcase classname="tests/unit/session.test.ts" name="sessionTimeoutMinutes &gt; falls back to 30 when SESSION_TIMEOUT_MINUTES is unset or not a positive number" time="0.0005715">
+        </testcase>
+        <testcase classname="tests/unit/session.test.ts" name="sessionTimeoutMinutes &gt; reads a configured positive value" time="0.00011425">
+        </testcase>
+        <testcase classname="tests/unit/session.test.ts" name="createSession / findActiveSessionUserId &gt; ac009 finds the account id for a freshly issued, unexpired token" time="2.603046251">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/session.test.ts" name="createSession / findActiveSessionUserId &gt; ac009 treats a missing or unknown token as signed out" time="0.77953875">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/session.test.ts" name="createSession / findActiveSessionUserId &gt; ac009 treats a token past its expiry as signed out" time="0.881819709">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/session.test.ts" name="deleteSession &gt; ac009 removes the session row so it is no longer found" time="0.759685125">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/shelves.test.ts" timestamp="2026-12-12T22:43:30.445Z" hostname="0fdd067f0c48" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/unit/shelves.test.ts" name="tests/unit/shelves.test.ts" time="0">
             <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
 Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
  ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17

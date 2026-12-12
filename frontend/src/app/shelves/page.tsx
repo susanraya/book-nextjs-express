@@ -15,7 +15,7 @@ import { DataList } from "@/blocks";
 
 const { Button, Input, Label } = UI;
 
-const { Plus, X, AlertCircle, CheckCircle } = Icons;
+const { Plus, X, Trash, AlertCircle, CheckCircle } = Icons;
 
 const ACCOUNT = { email: "susan.raya@quorq.ai" };
 
@@ -46,7 +46,10 @@ export default function Screen() {
   const [saving, setSaving] = React.useState(false);
   const [notice, setNotice] = React.useState(null);
   const [signingOut, setSigningOut] = React.useState(false);
+  const [pendingDelete, setPendingDelete] = React.useState(null);
+  const [deleting, setDeleting] = React.useState(false);
   const nameRef = React.useRef(null);
+  const cancelDeleteRef = React.useRef(null);
 
   const loadShelves = React.useCallback(async () => {
     setListState("loading");
@@ -67,6 +70,16 @@ export default function Screen() {
     loadShelves();
   }, [loadShelves]);
 
+  React.useEffect(() => {
+    if (!pendingDelete) return;
+    if (cancelDeleteRef.current) cancelDeleteRef.current.focus();
+    const onKey = (e) => {
+      if (e.key === "Escape") setPendingDelete(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [pendingDelete]);
+
   async function signOut() {
     if (signingOut) return;
     setSigningOut(true);
@@ -86,6 +99,48 @@ export default function Screen() {
     title: s.name,
     meta: "Created " + formatDate(s.createdAt),
   }));
+
+  function handleShelfAction(key, item) {
+    if (key !== "delete") return;
+    const shelf = shelves.find((s) => s.id === item.id);
+    if (!shelf) return;
+    setPendingDelete(shelf);
+  }
+
+  async function confirmDeleteShelf() {
+    if (deleting || !pendingDelete) return;
+    const shelf = pendingDelete;
+    setDeleting(true);
+    try {
+      const { error: err } = await api.DELETE("/shelves/" + shelf.id);
+      if (err) {
+        setDeleting(false);
+        setPendingDelete(null);
+        setNotice({
+          tone: "alert",
+          title: "The shelf was not deleted",
+          body: "Something went wrong talking to the server. Try again.",
+        });
+        return;
+      }
+      setShelves((prev) => prev.filter((s) => s.id !== shelf.id));
+      setPendingDelete(null);
+      setDeleting(false);
+      setNotice({
+        tone: "done",
+        title: 'Shelf "' + shelf.name + '" deleted',
+        body: "It and its books are gone for good. There is no undo or trash to restore them from.",
+      });
+    } catch {
+      setDeleting(false);
+      setPendingDelete(null);
+      setNotice({
+        tone: "alert",
+        title: "The shelf was not deleted",
+        body: "Something went wrong talking to the server. Try again.",
+      });
+    }
+  }
 
   async function submitShelf(e) {
     e.preventDefault();
@@ -250,6 +305,8 @@ export default function Screen() {
             state={listState}
             emptyText="No shelves yet. Name one on the right, something like 'Read in 2027', and it shows up here."
             onItemClick={() => navigate("shelf-detail")}
+            actions={[{ key: "delete", label: "Delete" }]}
+            onAction={handleShelfAction}
           />
         </section>
 
@@ -340,6 +397,73 @@ export default function Screen() {
           </div>
         </aside>
       </div>
+
+      {pendingDelete ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-6"
+          style={{ backgroundColor: brand.neutralColor + "66" }}
+          onClick={() => (deleting ? null : setPendingDelete(null))}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-shelf-title"
+            aria-describedby="delete-shelf-body"
+            className="shelf-in w-full max-w-[420px] p-6"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              backgroundColor: paper,
+              border: "1px solid " + line,
+              borderRadius: 6,
+            }}
+          >
+            <h2
+              id="delete-shelf-title"
+              style={{ fontFamily: brand.fontHeading, fontSize: 21, color: fg }}
+            >
+              Delete "{pendingDelete.name}"?
+            </h2>
+            <p
+              id="delete-shelf-body"
+              className="mt-2"
+              style={{ fontSize: 14, color: muted, lineHeight: 1.5 }}
+            >
+              This shelf and every book on it will be removed straight away. There is no undo and no
+              trash to restore them from.
+            </p>
+            <div className="mt-6 flex justify-end gap-2">
+              <Button
+                ref={cancelDeleteRef}
+                onClick={() => setPendingDelete(null)}
+                disabled={deleting}
+                className="shelf-focus h-11 rounded-full px-4 transition-colors duration-200 disabled:opacity-50"
+                style={{
+                  fontSize: 14,
+                  backgroundColor: "transparent",
+                  color: fg,
+                  border: "1px solid " + line,
+                }}
+              >
+                Keep the shelf
+              </Button>
+              <Button
+                onClick={confirmDeleteShelf}
+                disabled={deleting}
+                className="shelf-focus inline-flex h-11 items-center gap-2 rounded-full px-4 transition-opacity duration-200 hover:opacity-90 disabled:opacity-50"
+                style={{
+                  fontSize: 14,
+                  backgroundColor: fg,
+                  color: paper,
+                  border: "1px solid " + fg,
+                }}
+              >
+                <Trash className="h-4 w-4" aria-hidden="true" />
+                {deleting ? "Deleting shelf" : "Delete shelf"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
