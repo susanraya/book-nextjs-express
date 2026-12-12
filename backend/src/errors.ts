@@ -27,7 +27,7 @@ export const ERRORS = {
   },
   SHELF_NAME_IN_USE: {
     status: 409,
-    message: "you already have a shelf with this name",
+    message: "this name is already taken",
   },
 } as const;
 
