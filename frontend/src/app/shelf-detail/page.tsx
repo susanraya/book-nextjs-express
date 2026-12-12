@@ -26,57 +26,20 @@ const SHELF = {
 
 const SIGNED_IN_AS = "susan.raya@quorq.ai";
 
-const INITIAL_BOOKS = [
-  {
-    id: "bk_7741",
-    title: "The Bee Sting",
-    author: "Paul Murray",
-    is_read: false,
-    added: "Added 11 Dec 2026",
-  },
-  {
-    id: "bk_7730",
-    title: "Orbital",
-    author: "Samantha Harvey",
-    is_read: true,
-    added: "Added 9 Dec 2026",
-  },
-  {
-    id: "bk_7722",
-    title: "Piranesi",
-    author: "Susanna Clarke",
-    is_read: true,
-    added: "Added 7 Dec 2026",
-  },
-  {
-    id: "bk_7719",
-    title: "The Covenant of Water",
-    author: "Abraham Verghese",
-    is_read: false,
-    added: "Added 5 Dec 2026",
-  },
-  {
-    id: "bk_7705",
-    title: "Trust",
-    author: "Hernan Diaz",
-    is_read: true,
-    added: "Added 2 Dec 2026",
-  },
-  {
-    id: "bk_7698",
-    title: "Small Things Like These",
-    author: "Claire Keegan",
-    is_read: false,
-    added: "Added 28 Nov 2026",
-  },
-  {
-    id: "bk_7681",
-    title: "Weather",
-    author: "Jenny Offill",
-    is_read: false,
-    added: "Added 24 Nov 2026",
-  },
-];
+function formatAdded(iso) {
+  try {
+    return (
+      "Added " +
+      new Date(iso).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    );
+  } catch {
+    return "Added";
+  }
+}
 
 const HAIRLINE =
   "color-mix(in srgb, " + brand.neutralColor + " 32%, " + brand.backgroundColor + ")";
@@ -100,7 +63,7 @@ const CSS = `
 
 export default function Screen() {
   const navigate = useNavigate();
-  const [books, setBooks] = React.useState(INITIAL_BOOKS);
+  const [books, setBooks] = React.useState([]);
   const [phase, setPhase] = React.useState("loading");
   const [addOpen, setAddOpen] = React.useState(false);
   const [formError, setFormError] = React.useState(null);
@@ -115,10 +78,32 @@ export default function Screen() {
   const titleRef = React.useRef(null);
   const authorRef = React.useRef(null);
 
-  React.useEffect(() => {
-    const t = setTimeout(() => setPhase("ready"), 600);
-    return () => clearTimeout(t);
+  const loadBooks = React.useCallback(async () => {
+    setPhase("loading");
+    try {
+      const { data, error: err } = await api.GET("/shelves/" + SHELF.id + "/books");
+      if (err) {
+        setPhase("error");
+        return;
+      }
+      setBooks(
+        (data ?? []).map((b) => ({
+          id: b.id,
+          title: b.title,
+          author: b.author,
+          is_read: b.isRead,
+          added: formatAdded(b.createdAt),
+        })),
+      );
+      setPhase("ready");
+    } catch {
+      setPhase("error");
+    }
   }, []);
+
+  React.useEffect(() => {
+    loadBooks();
+  }, [loadBooks]);
 
   React.useEffect(() => {
     if (!pendingDelete) return;
@@ -142,7 +127,14 @@ export default function Screen() {
     badge: b.is_read ? "Read" : "Not read",
   }));
 
-  const listState = phase === "loading" ? "loading" : books.length === 0 ? "empty" : "ready";
+  const listState =
+    phase === "loading"
+      ? "loading"
+      : phase === "error"
+        ? "error"
+        : books.length === 0
+          ? "empty"
+          : "ready";
 
   async function submitAdd(e) {
     e.preventDefault();

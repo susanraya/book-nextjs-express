@@ -381,6 +381,102 @@ describe("POST /shelves", () => {
   }, 15000);
 });
 
+describe("GET /shelves/:shelfId/books", () => {
+  it("ac028 lists a shelf's books newest-first with title, author and read status", async () => {
+    const app = createApp();
+    const tok = await signedInToken(app, "alice-ac028@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ name: "Sci-Fi" });
+    const shelfId = shelf.body.id as string;
+
+    const dune = await request(app)
+      .post(`/shelves/${shelfId}/books`)
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ title: "Dune", author: "Frank Herbert" });
+    const neuromancer = await request(app)
+      .post(`/shelves/${shelfId}/books`)
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ title: "Neuromancer", author: "William Gibson" });
+    await request(app)
+      .post(`/shelves/${shelfId}/books`)
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ title: "Foundation", author: "Isaac Asimov" });
+
+    await request(app)
+      .patch(`/books/${neuromancer.body.id as string}`)
+      .set("Authorization", `Bearer ${tok}`);
+
+    const response = await request(app)
+      .get(`/shelves/${shelfId}/books`)
+      .set("Authorization", `Bearer ${tok}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toHaveLength(3);
+    expect(response.body.map((book: { title: string }) => book.title)).toEqual([
+      "Foundation",
+      "Neuromancer",
+      "Dune",
+    ]);
+    expect(response.body[0]).toMatchObject({
+      title: "Foundation",
+      author: "Isaac Asimov",
+      isRead: false,
+    });
+    expect(response.body[1]).toMatchObject({
+      title: "Neuromancer",
+      author: "William Gibson",
+      isRead: true,
+    });
+    expect(response.body[2]).toMatchObject({
+      title: "Dune",
+      author: "Frank Herbert",
+      isRead: false,
+    });
+    expect(dune.body.id).toBe(response.body[2].id);
+  }, 15000);
+
+  it("ac028 refuses a shelf not owned by the caller", async () => {
+    const app = createApp();
+    const tokA = await signedInToken(app, "alice-ac028b@example.com");
+    const tokB = await signedInToken(app, "bob-ac028b@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tokA}`)
+      .send({ name: "Sci-Fi" });
+    await request(app)
+      .post(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${tokA}`)
+      .send({ title: "Dune", author: "Frank Herbert" });
+
+    const response = await request(app)
+      .get(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${tokB}`);
+
+    expect(response.status).toBe(404);
+  }, 15000);
+
+  it("ac029 returns an empty list without error for a shelf with no books", async () => {
+    const app = createApp();
+    const tok = await signedInToken(app, "alice-ac029@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ name: "Empty Shelf" });
+
+    const response = await request(app)
+      .get(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${tok}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual([]);
+  }, 15000);
+});
+
 describe("POST /shelves/:shelfId/books - shelf book limit", () => {
   const originalMax = process.env.MAX_BOOKS_PER_SHELF;
 

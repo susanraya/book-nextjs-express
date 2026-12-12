@@ -10,14 +10,67 @@ vi.mock("next/navigation", () => ({
 }));
 
 const postMock = vi.fn();
+const getMock = vi.fn();
 vi.mock("@/api/client", () => ({
   api: {
-    GET: vi.fn(),
+    GET: (...args: unknown[]) => getMock(...args),
     POST: (...args: unknown[]) => postMock(...args),
     DELETE: vi.fn(),
     PATCH: vi.fn(),
   },
 }));
+
+const SEVEN_BOOKS = [
+  {
+    id: "bk_7741",
+    title: "The Bee Sting",
+    author: "Paul Murray",
+    isRead: false,
+    createdAt: "2026-12-11T00:00:00.000Z",
+  },
+  {
+    id: "bk_7730",
+    title: "Orbital",
+    author: "Samantha Harvey",
+    isRead: true,
+    createdAt: "2026-12-09T00:00:00.000Z",
+  },
+  {
+    id: "bk_7722",
+    title: "Piranesi",
+    author: "Susanna Clarke",
+    isRead: true,
+    createdAt: "2026-12-07T00:00:00.000Z",
+  },
+  {
+    id: "bk_7719",
+    title: "The Covenant of Water",
+    author: "Abraham Verghese",
+    isRead: false,
+    createdAt: "2026-12-05T00:00:00.000Z",
+  },
+  {
+    id: "bk_7705",
+    title: "Trust",
+    author: "Hernan Diaz",
+    isRead: true,
+    createdAt: "2026-12-02T00:00:00.000Z",
+  },
+  {
+    id: "bk_7698",
+    title: "Small Things Like These",
+    author: "Claire Keegan",
+    isRead: false,
+    createdAt: "2026-11-28T00:00:00.000Z",
+  },
+  {
+    id: "bk_7681",
+    title: "Weather",
+    author: "Jenny Offill",
+    isRead: false,
+    createdAt: "2026-11-24T00:00:00.000Z",
+  },
+];
 
 function openAddForm() {
   fireEvent.click(screen.getByRole("button", { name: "Add a book" }));
@@ -42,6 +95,53 @@ async function waitForReady() {
 describe("Shelf view", () => {
   beforeEach(() => {
     postMock.mockReset();
+    getMock.mockReset();
+    getMock.mockResolvedValue({
+      data: SEVEN_BOOKS,
+      error: undefined,
+      response: { status: 200 },
+    });
+  });
+
+  describe("the book list", () => {
+    it("[AC-028] lists the shelf's books newest-first, each with title, author and read status", async () => {
+      render(<Page />);
+      await waitForReady();
+
+      expect(getMock).toHaveBeenCalledWith("/shelves/shf_4821/books");
+
+      const titles = screen.getAllByText(
+        /The Bee Sting|Orbital|Piranesi|The Covenant of Water|Trust|Small Things Like These|Weather/,
+      );
+      expect(titles.map((el) => el.textContent)).toEqual([
+        "The Bee Sting",
+        "Orbital",
+        "Piranesi",
+        "The Covenant of Water",
+        "Trust",
+        "Small Things Like These",
+        "Weather",
+      ]);
+
+      expect(screen.getByText("Paul Murray")).toBeInTheDocument();
+      expect(screen.getAllByText("Read").length).toBe(3);
+      expect(screen.getAllByText("Not read").length).toBe(4);
+    });
+
+    it("[AC-029] shows an empty list without error when the shelf has no books", async () => {
+      getMock.mockReset();
+      getMock.mockResolvedValue({ data: [], error: undefined, response: { status: 200 } });
+
+      render(<Page />);
+
+      expect(
+        await screen.findByText(
+          "Nothing on this shelf yet. Add a book with its title and author and it will show here, newest first.",
+        ),
+      ).toBeInTheDocument();
+      expect(screen.getByText("0 on this shelf")).toBeInTheDocument();
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
   });
 
   describe("renaming", () => {
