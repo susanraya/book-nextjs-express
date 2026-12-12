@@ -4,7 +4,7 @@
  * `db()` creates every table exported from this module the first time it connects, in
  * dependency order; it never alters or drops one.
  */
-import { pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 /** A registered account: an email with its password, stored only as a hash. */
 export const users = pgTable("users", {
@@ -33,5 +33,17 @@ export const shelves = pgTable("shelves", {
     .notNull()
     .references(() => users.id),
   name: text("name").notNull(),
+  createdAt: timestamp("created_at", { mode: "date" }).notNull(),
+});
+
+/** A book on a shelf; deleting the shelf is expected to cascade to its books. */
+export const books = pgTable("books", {
+  id: uuid("id").primaryKey(),
+  shelfId: uuid("shelf_id")
+    .notNull()
+    .references(() => shelves.id),
+  title: text("title").notNull(),
+  author: text("author").notNull(),
+  isRead: boolean("is_read").notNull(),
   createdAt: timestamp("created_at", { mode: "date" }).notNull(),
 });
