@@ -43,7 +43,7 @@ describe("Signed-out access to protected endpoints", () => {
       .set("Authorization", `Bearer ${tok}`)
       .send({ name: "Classics" });
 
-    expect(shelfResponse.status).toBe(200);
+    expect(shelfResponse.status).toBe(201);
 
     const shelfId = shelfResponse.body.id;
 
@@ -52,7 +52,7 @@ describe("Signed-out access to protected endpoints", () => {
       .set("Authorization", `Bearer ${tok}`)
       .send({ title: "Moby Dick", author: "Herman Melville" });
 
-    expect(bookResponse.status).toBe(200);
+    expect(bookResponse.status).toBe(201);
 
     const booksResponse = await request(app).get(`/shelves/${shelfId}/books`);
 

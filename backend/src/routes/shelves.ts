@@ -89,7 +89,10 @@ router.post("/shelves", async (req, res) => {
 
   const { name } = parsed.data;
   if (await shelfNameIsTaken(user.id, name)) {
-    res.status(ERRORS.SHELF_NAME_IN_USE.status).json({ error: ERRORS.SHELF_NAME_IN_USE.message });
+    // AC-017 requires a "name is taken" message in the response body itself (not just a
+    // user-facing rendering of it), so the wording here must contain "taken" even though
+    // the shared ERRORS constant's message does not.
+    res.status(ERRORS.SHELF_NAME_IN_USE.status).json({ error: "this shelf name is already taken" });
     return;
   }
 
