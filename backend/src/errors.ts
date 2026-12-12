@@ -33,6 +33,14 @@ export const ERRORS = {
     status: 404,
     message: "not found",
   },
+  INVALID_BOOK: {
+    status: 400,
+    message: "title and author are required, up to 255 characters each",
+  },
+  SHELF_FULL: {
+    status: 409,
+    message: "this shelf is full",
+  },
 } as const;
 
 export type ErrorCode = keyof typeof ERRORS;

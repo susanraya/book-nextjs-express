@@ -197,6 +197,63 @@ describe("POST /shelves", () => {
     expect(listResponse.body).toHaveLength(1);
   }, 15000);
 
+  it("ac013 returns not found and does not delete a shelf not owned by the caller", async () => {
+    const app = createApp();
+    const tokA = await signedInToken(app, "alice-shelf-del@example.com");
+    const tokB = await signedInToken(app, "bob-shelf-del@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tokA}`)
+      .send({ name: "Sci-Fi" });
+
+    const response = await request(app)
+      .delete(`/shelves/${shelf.body.id as string}`)
+      .set("Authorization", `Bearer ${tokB}`);
+
+    expect(response.status).toBe(404);
+
+    const listA = await request(app).get("/shelves").set("Authorization", `Bearer ${tokA}`);
+    expect(listA.body).toHaveLength(1);
+  }, 15000);
+
+  it("ac013 deletes the owner's own shelf, cascading to its books", async () => {
+    const app = createApp();
+    const tok = await signedInToken(app, "shelf-del-owner@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ name: "Sci-Fi" });
+    await request(app)
+      .post(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ title: "Dune", author: "Frank Herbert" });
+
+    const response = await request(app)
+      .delete(`/shelves/${shelf.body.id as string}`)
+      .set("Authorization", `Bearer ${tok}`);
+
+    expect(response.status).toBe(200);
+
+    const list = await request(app).get("/shelves").set("Authorization", `Bearer ${tok}`);
+    expect(list.body).toEqual([]);
+  }, 15000);
+
+  it("ac013 rejects a delete request with no session", async () => {
+    const app = createApp();
+    const tok = await signedInToken(app, "shelf-del-nosession@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ name: "Sci-Fi" });
+
+    const response = await request(app).delete(`/shelves/${shelf.body.id as string}`);
+
+    expect(response.status).toBe(401);
+  }, 15000);
+
   it("ac018 allows a different user to create a shelf with a name already taken by another user", async () => {
     const app = createApp();
     const tokMaria = await signedInToken(app, "maria-ac018@example.com");

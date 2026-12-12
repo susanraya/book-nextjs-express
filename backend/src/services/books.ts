@@ -71,6 +71,49 @@ export async function createBook(shelfId: string, title: string, author: string)
   return { id, title, author, isRead: false, createdAt: createdAt.toISOString() };
 }
 
+/**
+ * The id of the user who owns the shelf a book is on, or null when the book does not
+ * exist. Ownership of a book is always checked through its shelf, never redundantly.
+ */
+export async function bookOwnerId(bookId: string): Promise<string | null> {
+  const database = await db();
+  const rows = await database
+    .select({ userId: shelves.userId })
+    .from(books)
+    .innerJoin(shelves, eq(books.shelfId, shelves.id))
+    .where(eq(books.id, bookId))
+    .limit(1);
+  return rows[0]?.userId ?? null;
+}
+
+/**
+ * Toggles a book's read status and returns the updated book, or null when the book does
+ * not exist. Callers must check the book's owner first: this never checks itself.
+ */
+export async function toggleBook(bookId: string): Promise<BookOut | null> {
+  const database = await db();
+  const rows = await database.select().from(books).where(eq(books.id, bookId)).limit(1);
+  const row = rows[0];
+  if (!row) {
+    return null;
+  }
+  const [updated] = await database
+    .update(books)
+    .set({ isRead: !row.isRead })
+    .where(eq(books.id, bookId))
+    .returning();
+  return updated ? toBookOut(updated) : null;
+}
+
+/**
+ * Deletes a book permanently. Callers must check the book's owner first: this never
+ * checks itself.
+ */
+export async function deleteBook(bookId: string): Promise<void> {
+  const database = await db();
+  await database.delete(books).where(eq(books.id, bookId));
+}
+
 function toBookOut(row: typeof books.$inferSelect): BookOut {
   return {
     id: row.id,

@@ -10,7 +10,17 @@ import { and, asc, eq } from "drizzle-orm";
 
 import type { ShelfOut } from "../api-models.js";
 import { db } from "../db.js";
-import { shelves } from "../schema.js";
+import { books, shelves } from "../schema.js";
+
+/**
+ * Deletes a shelf and every book on it. Callers must check the shelf's owner first:
+ * this never checks, so it never rejects an unowned shelf itself.
+ */
+export async function deleteShelf(shelfId: string): Promise<void> {
+  const database = await db();
+  await database.delete(books).where(eq(books.shelfId, shelfId));
+  await database.delete(shelves).where(eq(shelves.id, shelfId));
+}
 
 /** The signed-in user's own shelves, oldest first. */
 export async function listShelves(userId: string): Promise<ShelfOut[]> {
