@@ -160,6 +160,31 @@ describe("Shelf view", () => {
     });
   });
 
+  describe("editing and moving books", () => {
+    it("[AC-035] offers no edit control for a book's title or author", async () => {
+      render(<Page />);
+      await waitForReady();
+
+      expect(screen.queryByRole("button", { name: /edit/i })).not.toBeInTheDocument();
+      expect(screen.queryByLabelText(/edit title/i)).not.toBeInTheDocument();
+      expect(screen.queryByLabelText(/edit author/i)).not.toBeInTheDocument();
+      expect(
+        screen.getByText(
+          "Titles and authors stay as they were typed, and a book stays on the shelf it was added to. To correct one, delete it and add it again.",
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it("[AC-035] offers no control to move a book to another shelf", async () => {
+      render(<Page />);
+      await waitForReady();
+
+      expect(screen.queryByRole("button", { name: /move/i })).not.toBeInTheDocument();
+      expect(screen.queryByLabelText(/move to/i)).not.toBeInTheDocument();
+      expect(screen.queryByRole("combobox", { name: /shelf/i })).not.toBeInTheDocument();
+    });
+  });
+
   describe("adding a book", () => {
     it("[AC-023] adds a book with a title and author, marks it not read, and shows it in the shelf's book list", async () => {
       postMock.mockResolvedValue({
