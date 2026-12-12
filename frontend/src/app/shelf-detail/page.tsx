@@ -247,11 +247,21 @@ export default function Screen() {
     if (key === "delete") setPendingDelete(book);
   }
 
-  function confirmDelete() {
+  async function confirmDelete() {
     const book = pendingDelete;
-    setBooks(books.filter((b) => b.id !== book.id));
+    if (!book) return;
     setPendingDelete(null);
-    setStatus("Removed " + book.title + " from " + SHELF.name + ". There is no undo.");
+    try {
+      const { error: err } = await api.DELETE("/books/" + book.id);
+      if (err) {
+        setStatus("Something went wrong deleting " + book.title + ". Try again.");
+        return;
+      }
+      setBooks(books.filter((b) => b.id !== book.id));
+      setStatus("Removed " + book.title + " from " + SHELF.name + ". There is no undo.");
+    } catch {
+      setStatus("Something went wrong deleting " + book.title + ". Try again.");
+    }
   }
 
   const metaItem = (text) => (

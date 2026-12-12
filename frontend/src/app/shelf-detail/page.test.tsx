@@ -12,11 +12,12 @@ vi.mock("next/navigation", () => ({
 const postMock = vi.fn();
 const getMock = vi.fn();
 const patchMock = vi.fn();
+const deleteMock = vi.fn();
 vi.mock("@/api/client", () => ({
   api: {
     GET: (...args: unknown[]) => getMock(...args),
     POST: (...args: unknown[]) => postMock(...args),
-    DELETE: vi.fn(),
+    DELETE: (...args: unknown[]) => deleteMock(...args),
     PATCH: (...args: unknown[]) => patchMock(...args),
   },
 }));
@@ -98,6 +99,7 @@ describe("Shelf view", () => {
     postMock.mockReset();
     getMock.mockReset();
     patchMock.mockReset();
+    deleteMock.mockReset();
     getMock.mockResolvedValue({
       data: SEVEN_BOOKS,
       error: undefined,
@@ -364,6 +366,92 @@ describe("Shelf view", () => {
         await screen.findByText("Something went wrong updating The Bee Sting. Try again."),
       ).toBeInTheDocument();
       expect(screen.getAllByText("Not read").length).toBe(4);
+    });
+  });
+
+  describe("deleting a book", () => {
+    it("[AC-032] removes the book from the shelf after confirming deletion at the prompt", async () => {
+      deleteMock.mockResolvedValue({ data: {}, error: undefined, response: { status: 200 } });
+
+      render(<Page />);
+      await waitForReady();
+
+      fireEvent.click(screen.getByRole("button", { name: "Delete The Bee Sting" }));
+
+      expect(await screen.findByText("Delete this book?")).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          "The Bee Sting by Paul Murray will be removed from Winter reading 2026 straight away. There is no undo and no trash to restore it from.",
+        ),
+      ).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Delete book" }));
+
+      await waitFor(() => expect(deleteMock).toHaveBeenCalledWith("/books/bk_7741"));
+      expect(screen.queryByText("Delete this book?")).not.toBeInTheDocument();
+      expect(screen.queryByText("The Bee Sting")).not.toBeInTheDocument();
+      expect(
+        await screen.findByText(
+          "Removed The Bee Sting from Winter reading 2026. There is no undo.",
+        ),
+      ).toBeInTheDocument();
+      expect(screen.getByText("6 on this shelf")).toBeInTheDocument();
+    });
+
+    it("[AC-033] leaves the book unchanged on the shelf when deletion is cancelled at the prompt", async () => {
+      render(<Page />);
+      await waitForReady();
+
+      fireEvent.click(screen.getByRole("button", { name: "Delete The Bee Sting" }));
+      expect(await screen.findByText("Delete this book?")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "Keep the book" }));
+
+      expect(screen.queryByText("Delete this book?")).not.toBeInTheDocument();
+      expect(deleteMock).not.toHaveBeenCalled();
+      expect(screen.getByText("The Bee Sting")).toBeInTheDocument();
+      expect(screen.getByText("7 on this shelf")).toBeInTheDocument();
+    });
+
+    it("[AC-034] offers no undo or trash option once a book has been deleted", async () => {
+      deleteMock.mockResolvedValue({ data: {}, error: undefined, response: { status: 200 } });
+
+      render(<Page />);
+      await waitForReady();
+
+      fireEvent.click(screen.getByRole("button", { name: "Delete The Bee Sting" }));
+      fireEvent.click(screen.getByRole("button", { name: "Delete book" }));
+
+      await waitFor(() => expect(deleteMock).toHaveBeenCalledWith("/books/bk_7741"));
+      expect(
+        await screen.findByText(
+          "Removed The Bee Sting from Winter reading 2026. There is no undo.",
+        ),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /undo/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /trash/i })).not.toBeInTheDocument();
+      expect(screen.queryByText(/restore/i)).not.toBeInTheDocument();
+    });
+
+    it("[AC-032] shows an error and leaves the book on the shelf when the delete call fails", async () => {
+      deleteMock.mockResolvedValue({
+        data: undefined,
+        error: { error: "not found" },
+        response: { status: 404 },
+      });
+
+      render(<Page />);
+      await waitForReady();
+
+      fireEvent.click(screen.getByRole("button", { name: "Delete The Bee Sting" }));
+      fireEvent.click(screen.getByRole("button", { name: "Delete book" }));
+
+      await waitFor(() => expect(deleteMock).toHaveBeenCalledWith("/books/bk_7741"));
+      expect(
+        await screen.findByText("Something went wrong deleting The Bee Sting. Try again."),
+      ).toBeInTheDocument();
+      expect(screen.getByText("The Bee Sting")).toBeInTheDocument();
+      expect(screen.getByText("7 on this shelf")).toBeInTheDocument();
     });
   });
 });
