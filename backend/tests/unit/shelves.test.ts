@@ -5,7 +5,7 @@
  * and AC-016 (an empty or over-length name is rejected and no shelf is created).
  */
 import request from "supertest";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { createApp } from "../../src/app.js";
 
@@ -17,6 +17,21 @@ async function signedInToken(app: ReturnType<typeof createApp>, email: string): 
   const pw = randomPw();
   const response = await request(app).post("/auth/register").send({ email, password: pw });
   return response.body.token as string;
+}
+
+async function fillShelf(
+  app: ReturnType<typeof createApp>,
+  token: string,
+  shelfId: string,
+  count: number,
+): Promise<void> {
+  for (let i = 1; i <= count; i += 1) {
+    const response = await request(app)
+      .post(`/shelves/${shelfId}/books`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ title: `Book-${i}`, author: `Author-${i}` });
+    expect(response.status).toBe(201);
+  }
 }
 
 describe("GET /shelves", () => {
@@ -364,4 +379,142 @@ describe("POST /shelves", () => {
     expect(luisList.body).toHaveLength(1);
     expect(luisList.body[0].name).toBe("Fiction");
   }, 15000);
+});
+
+describe("POST /shelves/:shelfId/books - shelf book limit", () => {
+  const originalMax = process.env.MAX_BOOKS_PER_SHELF;
+
+  afterEach(() => {
+    if (originalMax === undefined) {
+      delete process.env.MAX_BOOKS_PER_SHELF;
+    } else {
+      process.env.MAX_BOOKS_PER_SHELF = originalMax;
+    }
+  });
+
+  it("ac026 rejects a book added to a shelf already holding the default 50 books", async () => {
+    const app = createApp();
+    const tok = await signedInToken(app, "maria-ac026@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ name: "Classics" });
+
+    await fillShelf(app, tok, shelf.body.id as string, 50);
+
+    const rejected = await request(app)
+      .post(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ title: "Book 51", author: "Author 51" });
+
+    expect(rejected.status).toBe(409);
+    expect(rejected.body.error).toBe("this shelf is full");
+
+    const list = await request(app)
+      .get(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${tok}`);
+    expect(list.body).toHaveLength(50);
+    expect(list.body.some((book: { title: string }) => book.title === "Book 51")).toBe(false);
+  }, 30000);
+
+  it("ac026 allows the 50th book onto a shelf holding 49 books", async () => {
+    const app = createApp();
+    const tok = await signedInToken(app, "maria-ac026b@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ name: "Classics 2" });
+
+    await fillShelf(app, tok, shelf.body.id as string, 49);
+
+    const created = await request(app)
+      .post(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ title: "Book 50", author: "Author 50" });
+
+    expect(created.status).toBe(201);
+
+    const list = await request(app)
+      .get(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${tok}`);
+    expect(list.body).toHaveLength(50);
+    expect(list.body.some((book: { title: string }) => book.title === "Book 50")).toBe(true);
+  }, 30000);
+
+  it("ac027 enforces a lowered configured limit instead of the hard-coded 50", async () => {
+    process.env.MAX_BOOKS_PER_SHELF = "5";
+    const app = createApp();
+    const tok = await signedInToken(app, "carlos-ac027@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ name: "SciFi" });
+
+    await fillShelf(app, tok, shelf.body.id as string, 5);
+
+    const rejected = await request(app)
+      .post(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ title: "Book 6", author: "Author 6" });
+
+    expect(rejected.status).toBe(409);
+
+    const list = await request(app)
+      .get(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${tok}`);
+    expect(list.body).toHaveLength(5);
+  }, 30000);
+
+  it("ac027 allows more than 50 books when the configured limit is raised above 50", async () => {
+    process.env.MAX_BOOKS_PER_SHELF = "60";
+    const app = createApp();
+    const tok = await signedInToken(app, "elena-ac027@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ name: "History" });
+
+    await fillShelf(app, tok, shelf.body.id as string, 50);
+
+    const created = await request(app)
+      .post(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ title: "Book 51", author: "Author 51" });
+
+    expect(created.status).toBe(201);
+
+    const list = await request(app)
+      .get(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${tok}`);
+    expect(list.body).toHaveLength(51);
+  }, 30000);
+
+  it("ac027 ignores a maxBooksPerShelf override sent in the request body by a non-admin user", async () => {
+    process.env.MAX_BOOKS_PER_SHELF = "5";
+    const app = createApp();
+    const tok = await signedInToken(app, "diego-ac027@example.com");
+
+    const shelf = await request(app)
+      .post("/shelves")
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ name: "Mystery" });
+
+    await fillShelf(app, tok, shelf.body.id as string, 5);
+
+    const rejected = await request(app)
+      .post(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${tok}`)
+      .send({ title: "Book 6", author: "Author 6", maxBooksPerShelf: 100 });
+
+    expect(rejected.status).toBe(409);
+
+    const list = await request(app)
+      .get(`/shelves/${shelf.body.id as string}/books`)
+      .set("Authorization", `Bearer ${tok}`);
+    expect(list.body).toHaveLength(5);
+  }, 30000);
 });

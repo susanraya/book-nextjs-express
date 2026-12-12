@@ -153,6 +153,29 @@ describe("Shelf view", () => {
       expect(screen.getByText("7 on this shelf")).toBeInTheDocument();
     });
 
+    it("[AC-026] shows the shelf-full message and adds no book when the shelf is full", async () => {
+      postMock.mockResolvedValue({
+        data: undefined,
+        error: { error: "shelf is full" },
+        response: { status: 409 },
+      });
+
+      render(<Page />);
+      await waitForReady();
+
+      openAddForm();
+      fireEvent.change(titleInput(), { target: { value: "Demon Copperhead" } });
+      fireEvent.change(authorInput(), { target: { value: "Barbara Kingsolver" } });
+      fireEvent.click(submitButton());
+
+      expect(
+        await screen.findByText(
+          "This shelf is full. It holds 50 books (MAX_BOOKS_PER_SHELF). Delete a book here, or start another shelf.",
+        ),
+      ).toBeInTheDocument();
+      expect(screen.getByText("7 on this shelf")).toBeInTheDocument();
+    });
+
     it("[AC-023] shows a server error and adds no book when the add call fails", async () => {
       postMock.mockResolvedValue({
         data: undefined,
