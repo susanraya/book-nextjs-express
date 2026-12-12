@@ -261,4 +261,23 @@ describe("My shelves", () => {
       ).not.toBeInTheDocument();
     });
   });
+
+  describe("renaming", () => {
+    it("[AC-019] offers no edit or rename control on a shelf shown in the list", async () => {
+      listShelvesOk([
+        {
+          id: "11111111-1111-1111-1111-111111111111",
+          name: "Night reading",
+          createdAt: "2026-12-09T00:00:00.000Z",
+        },
+      ]);
+
+      render(<Page />);
+
+      expect(await screen.findByText("Night reading")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /rename/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /edit/i })).not.toBeInTheDocument();
+      expect(screen.queryByLabelText(/rename/i)).not.toBeInTheDocument();
+    });
+  });
 });
