@@ -9,9 +9,10 @@ import * as UI from "@/lib/ui";
 import { Icons } from "@/lib/icons";
 import { brand } from "@/lib/brand";
 import { useNavigate } from "@/lib/navigate";
-import { DataForm, DataList } from "@/blocks";
+import { api } from "@/api/client";
+import { DataList } from "@/blocks";
 
-const { Button, Separator } = UI;
+const { Button, Separator, Input, Label } = UI;
 
 const { Plus, X, Trash, ArrowLeft, AlertCircle, CheckCircle } = Icons;
 
@@ -25,57 +26,20 @@ const SHELF = {
 
 const SIGNED_IN_AS = "susan.raya@quorq.ai";
 
-const INITIAL_BOOKS = [
-  {
-    id: "bk_7741",
-    title: "The Bee Sting",
-    author: "Paul Murray",
-    is_read: false,
-    added: "Added 11 Dec 2026",
-  },
-  {
-    id: "bk_7730",
-    title: "Orbital",
-    author: "Samantha Harvey",
-    is_read: true,
-    added: "Added 9 Dec 2026",
-  },
-  {
-    id: "bk_7722",
-    title: "Piranesi",
-    author: "Susanna Clarke",
-    is_read: true,
-    added: "Added 7 Dec 2026",
-  },
-  {
-    id: "bk_7719",
-    title: "The Covenant of Water",
-    author: "Abraham Verghese",
-    is_read: false,
-    added: "Added 5 Dec 2026",
-  },
-  {
-    id: "bk_7705",
-    title: "Trust",
-    author: "Hernan Diaz",
-    is_read: true,
-    added: "Added 2 Dec 2026",
-  },
-  {
-    id: "bk_7698",
-    title: "Small Things Like These",
-    author: "Claire Keegan",
-    is_read: false,
-    added: "Added 28 Nov 2026",
-  },
-  {
-    id: "bk_7681",
-    title: "Weather",
-    author: "Jenny Offill",
-    is_read: false,
-    added: "Added 24 Nov 2026",
-  },
-];
+function formatAdded(iso) {
+  try {
+    return (
+      "Added " +
+      new Date(iso).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    );
+  } catch {
+    return "Added";
+  }
+}
 
 const HAIRLINE =
   "color-mix(in srgb, " + brand.neutralColor + " 32%, " + brand.backgroundColor + ")";
@@ -99,18 +63,47 @@ const CSS = `
 
 export default function Screen() {
   const navigate = useNavigate();
-  const [books, setBooks] = React.useState(INITIAL_BOOKS);
+  const [books, setBooks] = React.useState([]);
   const [phase, setPhase] = React.useState("loading");
   const [addOpen, setAddOpen] = React.useState(false);
   const [formError, setFormError] = React.useState(null);
+  const [title, setTitle] = React.useState("");
+  const [author, setAuthor] = React.useState("");
+  const [titleError, setTitleError] = React.useState(null);
+  const [authorError, setAuthorError] = React.useState(null);
+  const [submitting, setSubmitting] = React.useState(false);
   const [status, setStatus] = React.useState("");
   const [pendingDelete, setPendingDelete] = React.useState(null);
   const cancelRef = React.useRef(null);
+  const titleRef = React.useRef(null);
+  const authorRef = React.useRef(null);
+
+  const loadBooks = React.useCallback(async () => {
+    setPhase("loading");
+    try {
+      const { data, error: err } = await api.GET("/shelves/" + SHELF.id + "/books");
+      if (err) {
+        setPhase("error");
+        return;
+      }
+      setBooks(
+        (data ?? []).map((b) => ({
+          id: b.id,
+          title: b.title,
+          author: b.author,
+          is_read: b.isRead,
+          added: formatAdded(b.createdAt),
+        })),
+      );
+      setPhase("ready");
+    } catch {
+      setPhase("error");
+    }
+  }, []);
 
   React.useEffect(() => {
-    const t = setTimeout(() => setPhase("ready"), 600);
-    return () => clearTimeout(t);
-  }, []);
+    loadBooks();
+  }, [loadBooks]);
 
   React.useEffect(() => {
     if (!pendingDelete) return;
@@ -134,11 +127,52 @@ export default function Screen() {
     badge: b.is_read ? "Read" : "Not read",
   }));
 
-  const listState = phase === "loading" ? "loading" : books.length === 0 ? "empty" : "ready";
+  const listState =
+    phase === "loading"
+      ? "loading"
+      : phase === "error"
+        ? "error"
+        : books.length === 0
+          ? "empty"
+          : "ready";
 
-  function handleAdd(values) {
-    const title = String(values.title || "").trim();
-    const author = String(values.author || "").trim();
+  async function submitAdd(e) {
+    e.preventDefault();
+    if (submitting) return;
+
+    const t = title.trim();
+    const a = author.trim();
+    let tErr = null;
+    let aErr = null;
+    if (!t) {
+      tErr = "Enter the title.";
+    } else if (t.length > 255) {
+      tErr =
+        "That title is " +
+        t.length +
+        " characters. Titles stop at 255, so take off " +
+        (t.length - 255) +
+        ".";
+    }
+    if (!a) {
+      aErr = "Enter the author.";
+    } else if (a.length > 255) {
+      aErr =
+        "That author is " +
+        a.length +
+        " characters. Authors stop at 255, so take off " +
+        (a.length - 255) +
+        ".";
+    }
+    if (tErr || aErr) {
+      setTitleError(tErr);
+      setAuthorError(aErr);
+      setFormError(null);
+      if (tErr && titleRef.current) titleRef.current.focus();
+      else if (authorRef.current) authorRef.current.focus();
+      return;
+    }
+
     if (isFull) {
       setFormError(
         "This shelf is full. It holds " +
@@ -147,40 +181,87 @@ export default function Screen() {
       );
       return;
     }
-    if (title.length > 255 || author.length > 255) {
-      setFormError(
-        "Title and author are capped at 255 characters each. Shorten the longer one and add it again.",
-      );
-      return;
-    }
+
+    setTitleError(null);
+    setAuthorError(null);
     setFormError(null);
-    const book = {
-      id: "bk_" + Math.floor(Math.random() * 9000 + 1000),
-      title: title,
-      author: author,
-      is_read: false,
-      added: "Added 12 Dec 2026",
-    };
-    setBooks([book, ...books]);
-    setAddOpen(false);
-    setStatus("Added " + title + " by " + author + ", marked not read.");
+    setSubmitting(true);
+    try {
+      const {
+        data,
+        error: err,
+        response,
+      } = await api.POST("/shelves/" + SHELF.id + "/books", {
+        body: { title: t, author: a },
+      });
+      if (err) {
+        setSubmitting(false);
+        if (response && response.status === 409) {
+          setFormError(
+            "This shelf is full. It holds " +
+              MAX_BOOKS_PER_SHELF +
+              " books (MAX_BOOKS_PER_SHELF). Delete a book here, or start another shelf.",
+          );
+        } else if (response && response.status === 400) {
+          setFormError("Title and author are both needed, each 255 characters or fewer.");
+        } else {
+          setFormError("Something went wrong adding this book. Try again.");
+        }
+        return;
+      }
+      const book = {
+        id: data.id,
+        title: data.title,
+        author: data.author,
+        is_read: data.isRead,
+        added: "Added just now",
+      };
+      setBooks([book, ...books]);
+      setTitle("");
+      setAuthor("");
+      setAddOpen(false);
+      setSubmitting(false);
+      setStatus("Added " + book.title + " by " + book.author + ", marked not read.");
+    } catch {
+      setSubmitting(false);
+      setFormError("Something went wrong adding this book. Try again.");
+    }
   }
 
-  function handleAction(key, item) {
+  async function handleAction(key, item) {
     const book = books.find((b) => b.id === item.id);
     if (!book) return;
     if (key === "toggle") {
-      setBooks(books.map((b) => (b.id === book.id ? { ...b, is_read: !b.is_read } : b)));
-      setStatus(book.title + " is now marked " + (book.is_read ? "not read" : "read") + ".");
+      try {
+        const { data, error: err } = await api.PATCH("/books/" + book.id);
+        if (err || !data) {
+          setStatus("Something went wrong updating " + book.title + ". Try again.");
+          return;
+        }
+        setBooks(books.map((b) => (b.id === book.id ? { ...b, is_read: data.isRead } : b)));
+        setStatus(book.title + " is now marked " + (data.isRead ? "read" : "not read") + ".");
+      } catch {
+        setStatus("Something went wrong updating " + book.title + ". Try again.");
+      }
     }
     if (key === "delete") setPendingDelete(book);
   }
 
-  function confirmDelete() {
+  async function confirmDelete() {
     const book = pendingDelete;
-    setBooks(books.filter((b) => b.id !== book.id));
+    if (!book) return;
     setPendingDelete(null);
-    setStatus("Removed " + book.title + " from " + SHELF.name + ". There is no undo.");
+    try {
+      const { error: err } = await api.DELETE("/books/" + book.id);
+      if (err) {
+        setStatus("Something went wrong deleting " + book.title + ". Try again.");
+        return;
+      }
+      setBooks(books.filter((b) => b.id !== book.id));
+      setStatus("Removed " + book.title + " from " + SHELF.name + ". There is no undo.");
+    } catch {
+      setStatus("Something went wrong deleting " + book.title + ". Try again.");
+    }
   }
 
   const metaItem = (text) => (
@@ -282,6 +363,8 @@ export default function Screen() {
               onClick={() => {
                 setAddOpen(!addOpen);
                 setFormError(null);
+                setTitleError(null);
+                setAuthorError(null);
               }}
               disabled={isFull}
               aria-expanded={addOpen}
@@ -346,20 +429,81 @@ export default function Screen() {
                   <span>{formError}</span>
                 </p>
               ) : null}
-              <DataForm
-                fields={[
-                  { key: "title", label: "Title", required: true, placeholder: "Demon Copperhead" },
-                  {
-                    key: "author",
-                    label: "Author",
-                    required: true,
-                    placeholder: "Barbara Kingsolver",
-                  },
-                ]}
-                submitLabel="Add to this shelf"
-                successMessage="Book added to the top of the shelf."
-                onSubmit={handleAdd}
-              />
+              <form onSubmit={submitAdd} noValidate>
+                <div>
+                  <Label htmlFor="add-book-title" style={{ fontSize: "13px" }}>
+                    Title *
+                  </Label>
+                  <Input
+                    id="add-book-title"
+                    ref={titleRef}
+                    value={title}
+                    onChange={(e) => {
+                      setTitle(e.target.value);
+                      if (titleError) setTitleError(null);
+                    }}
+                    placeholder="Demon Copperhead"
+                    aria-invalid={titleError ? "true" : "false"}
+                    aria-describedby={titleError ? "add-book-title-error" : undefined}
+                    className="bnx-focus mt-2 w-full"
+                    style={{ fontSize: "16px" }}
+                  />
+                  {titleError ? (
+                    <p
+                      id="add-book-title-error"
+                      role="alert"
+                      className="mt-2"
+                      style={{ fontSize: "13px" }}
+                    >
+                      {titleError}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="mt-4">
+                  <Label htmlFor="add-book-author" style={{ fontSize: "13px" }}>
+                    Author *
+                  </Label>
+                  <Input
+                    id="add-book-author"
+                    ref={authorRef}
+                    value={author}
+                    onChange={(e) => {
+                      setAuthor(e.target.value);
+                      if (authorError) setAuthorError(null);
+                    }}
+                    placeholder="Barbara Kingsolver"
+                    aria-invalid={authorError ? "true" : "false"}
+                    aria-describedby={authorError ? "add-book-author-error" : undefined}
+                    className="bnx-focus mt-2 w-full"
+                    style={{ fontSize: "16px" }}
+                  />
+                  {authorError ? (
+                    <p
+                      id="add-book-author-error"
+                      role="alert"
+                      className="mt-2"
+                      style={{ fontSize: "13px" }}
+                    >
+                      {authorError}
+                    </p>
+                  ) : null}
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={submitting}
+                  className="bnx-focus mt-6 inline-flex min-h-[44px] items-center gap-2 px-4"
+                  style={{
+                    backgroundColor: brand.primaryColor,
+                    color: brand.backgroundColor,
+                    borderRadius: "6px",
+                    fontSize: "14px",
+                  }}
+                >
+                  {submitting ? "Adding book" : "Add to this shelf"}
+                </Button>
+              </form>
             </div>
           ) : null}
         </section>

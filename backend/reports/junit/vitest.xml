@@ -1,468 +1,241 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<testsuites name="vitest tests" tests="75" failures="8" errors="0" time="264.471">
-    <testsuite name="tests/database.test.ts" timestamp="2026-12-12T08:27:09.814Z" hostname="39aafe05d255" tests="3" failures="0" errors="0" skipped="0" time="0.010986625">
-        <testcase classname="tests/database.test.ts" name="databaseUrl &gt; drops the driver part the platform writes" time="0.002960667">
+<testsuites name="vitest tests" tests="34" failures="25" errors="0" time="26.57">
+    <testsuite name="tests/database.test.ts" timestamp="2026-12-12T23:59:38.077Z" hostname="4dff721a824b" tests="3" failures="0" errors="0" skipped="0" time="0.002546417">
+        <testcase classname="tests/database.test.ts" name="databaseUrl &gt; drops the driver part the platform writes" time="0.000852542">
         </testcase>
-        <testcase classname="tests/database.test.ts" name="databaseUrl &gt; refuses to guess when no database is set" time="0.003345417">
+        <testcase classname="tests/database.test.ts" name="databaseUrl &gt; refuses to guess when no database is set" time="0.0005045">
         </testcase>
-        <testcase classname="tests/database.test.ts" name="createStatements &gt; creates only tables that do not exist yet" time="0.001095208">
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/health.test.ts" timestamp="2026-12-12T08:27:09.820Z" hostname="39aafe05d255" tests="1" failures="0" errors="0" skipped="0" time="0.037897">
-        <testcase classname="tests/health.test.ts" name="health &gt; reports ok" time="0.036656291">
+        <testcase classname="tests/database.test.ts" name="createStatements &gt; creates only tables that do not exist yet" time="0.000466917">
         </testcase>
     </testsuite>
-    <testsuite name="tests/unit/auth-logout.test.ts" timestamp="2026-12-12T08:27:09.822Z" hostname="39aafe05d255" tests="4" failures="0" errors="0" skipped="0" time="10.023410338">
-        <testcase classname="tests/unit/auth-logout.test.ts" name="revokeSession &gt; ac006 ends the session so it is no longer found" time="3.721526669">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/auth-logout.test.ts" name="revokeSession &gt; ac006 removes the session row entirely" time="2.840798293">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/auth-logout.test.ts" name="revokeSession &gt; ac007 a revoked session is treated as signed out, same as unknown" time="1.481731126">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/auth-logout.test.ts" name="userFromToken with an expired session &gt; ac007 refuses a session past its expiry, the same as signed out" time="1.975956626">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/unit/auth.service.test.ts" timestamp="2026-12-12T08:27:09.832Z" hostname="39aafe05d255" tests="9" failures="0" errors="0" skipped="0" time="19.300609968">
-        <testcase classname="tests/unit/auth.service.test.ts" name="registerUser &gt; ac001 creates an account and issues a usable session" time="2.398330543">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/auth.service.test.ts" name="registerUser &gt; ac001/nfr002 stores only a hash: no plaintext password anywhere in the row" time="1.951034918">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/auth.service.test.ts" name="registerUser &gt; ac002 reports an email as taken only after it is registered" time="1.691328209">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/auth.service.test.ts" name="registerUser &gt; ac002 does not create a duplicate account for an email already in use" time="2.496245542">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/auth.service.test.ts" name="userFromToken &gt; ac001 returns null for a missing or unknown token" time="1.897523001">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/auth.service.test.ts" name="signIn &gt; ac004 signs in with the correct email and password, issuing a usable session" time="1.841152417">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/auth.service.test.ts" name="signIn &gt; ac005 rejects a wrong password without revealing which field was wrong" time="3.18742571">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/auth.service.test.ts" name="signIn &gt; ac005 rejects an unregistered email the same way as a wrong password" time="1.472141876">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/auth.service.test.ts" name="signIn &gt; ac005 does not alter the account after a failed sign-in attempt" time="2.361216126">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/unit/me.test.ts" timestamp="2026-12-12T08:27:09.851Z" hostname="39aafe05d255" tests="5" failures="0" errors="0" skipped="0" time="8.482088963">
-        <testcase classname="tests/unit/me.test.ts" name="GET /me &gt; ac008 rejects a request with no Authorization header and returns no user data" time="0.023165875">
-        </testcase>
-        <testcase classname="tests/unit/me.test.ts" name="GET /me &gt; ac008 rejects an unknown token and returns no user data" time="2.95555071">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/me.test.ts" name="GET /me &gt; ac008/nfr003 rejects an expired session token and returns no user data" time="1.561038709">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/me.test.ts" name="GET /me &gt; ac008/nfr003 rejects a revoked session token after sign-out and returns no user data" time="2.084444334">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/me.test.ts" name="GET /me &gt; ac008 returns the signed-in user for a valid session" time="1.855456167">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/unit/password.test.ts" timestamp="2026-12-12T08:27:09.857Z" hostname="39aafe05d255" tests="4" failures="0" errors="0" skipped="0" time="1.891080417">
-        <testcase classname="tests/unit/password.test.ts" name="hashPassword &gt; ac010 never returns the plaintext password itself" time="0.199933833">
-        </testcase>
-        <testcase classname="tests/unit/password.test.ts" name="hashPassword &gt; ac010 produces a different hash for different passwords" time="0.350135334">
-        </testcase>
-        <testcase classname="tests/unit/password.test.ts" name="verifyPassword &gt; ac010 matches the plaintext password against its own hash" time="0.660013167">
-        </testcase>
-        <testcase classname="tests/unit/password.test.ts" name="verifyPassword &gt; ac010 rejects a wrong password against a stored hash" time="0.677937667">
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/unit/session.test.ts" timestamp="2026-12-12T08:27:09.860Z" hostname="39aafe05d255" tests="6" failures="0" errors="0" skipped="0" time="9.23002888">
-        <testcase classname="tests/unit/session.test.ts" name="sessionTimeoutMinutes &gt; falls back to 30 when SESSION_TIMEOUT_MINUTES is unset or not a positive number" time="0.001927">
-        </testcase>
-        <testcase classname="tests/unit/session.test.ts" name="sessionTimeoutMinutes &gt; reads a configured positive value" time="0.000190083">
-        </testcase>
-        <testcase classname="tests/unit/session.test.ts" name="createSession / findActiveSessionUserId &gt; ac009 finds the account id for a freshly issued, unexpired token" time="3.827680585">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/session.test.ts" name="createSession / findActiveSessionUserId &gt; ac009 treats a missing or unknown token as signed out" time="1.700398084">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/session.test.ts" name="createSession / findActiveSessionUserId &gt; ac009 treats a token past its expiry as signed out" time="1.775589584">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/session.test.ts" name="deleteSession &gt; ac009 removes the session row so it is no longer found" time="1.920747084">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/unit/shelves.test.ts" timestamp="2026-12-12T08:27:09.867Z" hostname="39aafe05d255" tests="11" failures="1" errors="0" skipped="0" time="62.53369507">
-        <testcase classname="tests/unit/shelves.test.ts" name="GET /shelves &gt; ac015 rejects a request with no session" time="0.064401542">
-        </testcase>
-        <testcase classname="tests/unit/shelves.test.ts" name="GET /shelves &gt; ac015 only lists the signed-in user&apos;s own shelves" time="11.220385213">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/shelves.test.ts" name="POST /shelves &gt; ac015 creates a shelf with a valid unique name and it appears in the list" time="6.83836017">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/shelves.test.ts" name="POST /shelves &gt; ac015 rejects a name the user already uses and creates no shelf" time="5.208122003">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/shelves.test.ts" name="POST /shelves &gt; ac015 allows two different users to each have a shelf with the same name" time="6.92066892">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/shelves.test.ts" name="POST /shelves &gt; ac016 rejects an empty name and creates no shelf" time="8.277037045">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/shelves.test.ts" name="POST /shelves &gt; ac016 rejects a name longer than 100 characters and creates no shelf" time="8.252857254">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/shelves.test.ts" name="POST /shelves &gt; ac016 accepts a name of exactly 100 characters" time="5.764318961">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/unit/shelves.test.ts" name="POST /shelves &gt; ac015 rejects a request with no session and creates no shelf" time="0.00730625">
-        </testcase>
-        <testcase classname="tests/unit/shelves.test.ts" name="POST /shelves &gt; ac017 rejects a second shelf with a name this user already has" time="5.639947836">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-            <failure message="expected &apos;this shelf name is already taken&apos; to be &apos;you already have a shelf with this na…&apos; // Object.is equality" type="AssertionError">
-AssertionError: expected &apos;this shelf name is already taken&apos; to be &apos;you already have a shelf with this na…&apos; // Object.is equality
-
-Expected: &quot;you already have a shelf with this name&quot;
-Received: &quot;this shelf name is already taken&quot;
-
- ❯ tests/unit/shelves.test.ts:172:31
-            </failure>
-        </testcase>
-        <testcase classname="tests/unit/shelves.test.ts" name="POST /shelves &gt; ac018 allows a different user to create a shelf with a name already taken by another user" time="4.334075168">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/integration/auth.login.test.ts" timestamp="2026-12-12T08:27:09.889Z" hostname="39aafe05d255" tests="3" failures="0" errors="0" skipped="0" time="7.297310336">
-        <testcase classname="tests/integration/auth.login.test.ts" name="POST /auth/login &gt; TC-001 Successful sign-in issues a valid session" time="3.25007871">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/integration/auth.login.test.ts" name="POST /auth/login &gt; TC-003 Wrong password is rejected with a generic message" time="2.597049002">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/integration/auth.login.test.ts" name="POST /auth/login &gt; TC-004 Unregistered email is rejected with the same generic message" time="1.445811251">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/integration/auth.register.test.ts" timestamp="2026-12-12T08:27:09.895Z" hostname="39aafe05d255" tests="6" failures="0" errors="0" skipped="0" time="11.050210796">
-        <testcase classname="tests/integration/auth.register.test.ts" name="POST /auth/register &gt; TC-039 successful registration creates account and signs user in" time="4.447877211">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/integration/auth.register.test.ts" name="POST /auth/register &gt; TC-041 password is stored only as a hash" time="3.860592877">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/integration/auth.register.test.ts" name="POST /auth/register &gt; TC-042 registering with an already-used email is rejected" time="2.726940834">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/integration/auth.register.test.ts" name="POST /auth/register &gt; TC-044 registration rejected for malformed email" time="0.007004875">
-        </testcase>
-        <testcase classname="tests/integration/auth.register.test.ts" name="POST /auth/register &gt; TC-045 registration rejected for missing email" time="0.003396333">
-        </testcase>
-        <testcase classname="tests/integration/auth.register.test.ts" name="POST /auth/register &gt; TC-046 registration rejected for empty password" time="0.00292975">
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/integration/session-access.test.ts" timestamp="2026-12-12T08:27:09.916Z" hostname="39aafe05d255" tests="6" failures="1" errors="0" skipped="0" time="14.401387048">
-        <testcase classname="tests/integration/session-access.test.ts" name="Signed-out access to protected endpoints &gt; TC-022 Listing shelves without a session is blocked" time="0.063104084">
-        </testcase>
-        <testcase classname="tests/integration/session-access.test.ts" name="Signed-out access to protected endpoints &gt; TC-023 Listing books on a shelf without a session is blocked" time="6.77493617">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-            <failure message="Test timed out in 5000ms.
-If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;." type="Error">
-Error: Test timed out in 5000ms.
-If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;.
-            </failure>
-        </testcase>
-        <testcase classname="tests/integration/session-access.test.ts" name="Signed-out access to protected endpoints &gt; TC-024 Checking the signed-in user without a session is blocked" time="0.051450292">
-        </testcase>
-        <testcase classname="tests/integration/session-access.test.ts" name="Signed-out access to protected endpoints &gt; TC-025 A revoked session cannot reach shelf data" time="3.986798168">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/integration/session-access.test.ts" name="Signed-out access to protected endpoints &gt; TC-026 Creating a shelf without a session is blocked" time="0.008579291">
-        </testcase>
-        <testcase classname="tests/integration/session-access.test.ts" name="Signed-out access to protected endpoints &gt; TC-027 An expired session cannot reach shelf data" time="3.508100794">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/integration/us003-logout.test.ts" timestamp="2026-12-12T08:27:09.929Z" hostname="39aafe05d255" tests="3" failures="0" errors="0" skipped="0" time="6.538216337">
-        <testcase classname="tests/integration/us003-logout.test.ts" name="POST /auth/logout &gt; TC-013 Sign out revokes the active session" time="3.323709544">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/integration/us003-logout.test.ts" name="POST /auth/logout &gt; TC-015 A revoked session cannot reach protected endpoints" time="1.51342625">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/integration/us003-logout.test.ts" name="POST /auth/logout &gt; TC-017 An expired session is treated as signed out" time="1.697371251">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/integration/us005-session-protection.test.ts" timestamp="2026-12-12T08:27:09.936Z" hostname="39aafe05d255" tests="5" failures="1" errors="0" skipped="0" time="23.717603761">
-        <testcase classname="tests/integration/us005-session-protection.test.ts" name="Session expiry protects access (AC-009) &gt; TC-049 Expired session is rejected on GET /me" time="10.506453297">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/integration/us005-session-protection.test.ts" name="Session expiry protects access (AC-009) &gt; TC-050 Expired session cannot reach shelf data" time="4.272560794">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-            <failure message="expected 201 to be 200 // Object.is equality" type="AssertionError">
-AssertionError: expected 201 to be 200 // Object.is equality
-
-- Expected
-+ Received
-
-- 200
-+ 201
-
- ❯ tests/integration/us005-session-protection.test.ts:83:36
- ❯ withShortSessionExpiry tests/integration/us005-session-protection.test.ts:22:12
- ❯ tests/integration/us005-session-protection.test.ts:63:5
-            </failure>
-        </testcase>
-        <testcase classname="tests/integration/us005-session-protection.test.ts" name="Session expiry protects access (AC-009) &gt; TC-052 A logged-out session cannot access protected endpoints" time="2.321472792">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/integration/us005-session-protection.test.ts" name="Stored passwords are always hashed (AC-010) &gt; TC-054 Stored password is hashed, never plaintext, after registration" time="2.156404543">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/integration/us005-session-protection.test.ts" name="Stored passwords are always hashed (AC-010) &gt; TC-055 Signing in afterwards does not introduce a plaintext copy of the password" time="4.452112835">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/integration/us006-no-password-reset.test.ts" timestamp="2026-12-12T08:27:09.949Z" hostname="39aafe05d255" tests="1" failures="0" errors="0" skipped="0" time="2.559742001">
-        <testcase classname="tests/integration/us006-no-password-reset.test.ts" name="US-006 No password-reset flow &gt; TC-006 Login failure response carries no password-reset information" time="2.552477918">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-    </testsuite>
-    <testsuite name="tests/integration/us009-shelves.test.ts" timestamp="2026-12-12T08:27:09.952Z" hostname="39aafe05d255" tests="4" failures="2" errors="0" skipped="0" time="20.173718009">
-        <testcase classname="tests/integration/us009-shelves.test.ts" name="Shelf creation &gt; TC-031 Create shelf with valid unique name succeeds" time="8.168339837">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-            <failure message="Test timed out in 5000ms.
-If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;." type="Error">
-Error: Test timed out in 5000ms.
-If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;.
-            </failure>
-        </testcase>
-        <testcase classname="tests/integration/us009-shelves.test.ts" name="Shelf creation &gt; TC-033 Creating a shelf with a name already used by the user is rejected" time="3.724348501">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/integration/us009-shelves.test.ts" name="Shelf creation &gt; TC-035 Creating a shelf with an empty name is rejected" time="3.02484496">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-        </testcase>
-        <testcase classname="tests/integration/us009-shelves.test.ts" name="Shelf creation &gt; TC-036 Creating a shelf with a name over 100 characters is rejected" time="5.252743586">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-            <failure message="Test timed out in 5000ms.
-If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;." type="Error">
-Error: Test timed out in 5000ms.
-If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;.
+    <testsuite name="tests/health.test.ts" timestamp="2026-12-12T23:59:38.078Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/health.test.ts" name="tests/health.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
             </failure>
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/us010-shelf-uniqueness.test.ts" timestamp="2026-12-12T08:27:09.962Z" hostname="39aafe05d255" tests="2" failures="2" errors="0" skipped="0" time="10.581407797">
-        <testcase classname="tests/integration/us010-shelf-uniqueness.test.ts" name="Shelf name uniqueness &gt; TC-009 Duplicate shelf name rejected for same user" time="5.094021002">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-            <failure message="Test timed out in 5000ms.
-If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;." type="Error">
-Error: Test timed out in 5000ms.
-If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;.
-            </failure>
-        </testcase>
-        <testcase classname="tests/integration/us010-shelf-uniqueness.test.ts" name="Shelf name uniqueness &gt; TC-011 Same shelf name allowed across different users" time="5.483032711">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-            <failure message="Test timed out in 5000ms.
-If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;." type="Error">
-Error: Test timed out in 5000ms.
-If this is a long-running test, pass a timeout value as the last argument or configure it globally with &quot;testTimeout&quot;.
+    <testsuite name="tests/integration/auth.login.test.ts" timestamp="2026-12-12T23:59:38.079Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/integration/auth.login.test.ts" name="tests/integration/auth.login.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
             </failure>
         </testcase>
     </testsuite>
-    <testsuite name="tests/integration/us011-no-rename.test.ts" timestamp="2026-12-12T08:27:09.969Z" hostname="39aafe05d255" tests="2" failures="1" errors="0" skipped="0" time="5.029561835">
-        <testcase classname="tests/integration/us011-no-rename.test.ts" name="Cannot rename a shelf &gt; TC-019 Shelf name stays fixed through other shelf operations" time="3.224904043">
-            <system-err>
-DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
-
-            </system-err>
-            <failure message="expected 200 to be 201 // Object.is equality" type="AssertionError">
-AssertionError: expected 200 to be 201 // Object.is equality
-
-- Expected
-+ Received
-
-- 201
-+ 200
-
- ❯ tests/integration/us011-no-rename.test.ts:60:36
+    <testsuite name="tests/integration/auth.register.test.ts" timestamp="2026-12-12T23:59:38.080Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/integration/auth.register.test.ts" name="tests/integration/auth.register.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
             </failure>
         </testcase>
-        <testcase classname="tests/integration/us011-no-rename.test.ts" name="Cannot rename a shelf &gt; TC-021 Attempting to rename a shelf via the API is rejected" time="1.802780418">
+    </testsuite>
+    <testsuite name="tests/integration/session-access.test.ts" timestamp="2026-12-12T23:59:38.080Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/integration/session-access.test.ts" name="tests/integration/session-access.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us003-logout.test.ts" timestamp="2026-12-12T23:59:38.081Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/integration/us003-logout.test.ts" name="tests/integration/us003-logout.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us005-session-protection.test.ts" timestamp="2026-12-12T23:59:38.082Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/integration/us005-session-protection.test.ts" name="tests/integration/us005-session-protection.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us006-no-password-reset.test.ts" timestamp="2026-12-12T23:59:38.082Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/integration/us006-no-password-reset.test.ts" name="tests/integration/us006-no-password-reset.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us007-own-shelves.test.ts" timestamp="2026-12-12T23:59:38.083Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/integration/us007-own-shelves.test.ts" name="tests/integration/us007-own-shelves.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us008-not-found.test.ts" timestamp="2026-12-12T23:59:38.084Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/integration/us008-not-found.test.ts" name="tests/integration/us008-not-found.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us009-shelves.test.ts" timestamp="2026-12-12T23:59:38.085Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/integration/us009-shelves.test.ts" name="tests/integration/us009-shelves.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us010-shelf-uniqueness.test.ts" timestamp="2026-12-12T23:59:38.086Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/integration/us010-shelf-uniqueness.test.ts" name="tests/integration/us010-shelf-uniqueness.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us011-no-rename.test.ts" timestamp="2026-12-12T23:59:38.087Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/integration/us011-no-rename.test.ts" name="tests/integration/us011-no-rename.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us012-delete-shelf.test.ts" timestamp="2026-12-12T23:59:38.087Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/integration/us012-delete-shelf.test.ts" name="tests/integration/us012-delete-shelf.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us013-add-book.test.ts" timestamp="2026-12-12T23:59:38.088Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/integration/us013-add-book.test.ts" name="tests/integration/us013-add-book.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us014-shelf-limit.test.ts" timestamp="2026-12-12T23:59:38.089Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/integration/us014-shelf-limit.test.ts" name="tests/integration/us014-shelf-limit.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us015-shelf-books.test.ts" timestamp="2026-12-12T23:59:38.090Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/integration/us015-shelf-books.test.ts" name="tests/integration/us015-shelf-books.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us016-toggle-read.test.ts" timestamp="2026-12-12T23:59:38.090Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/integration/us016-toggle-read.test.ts" name="tests/integration/us016-toggle-read.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us017-delete-book.test.ts" timestamp="2026-12-12T23:59:38.091Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/integration/us017-delete-book.test.ts" name="tests/integration/us017-delete-book.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/integration/us018-no-edit-move.test.ts" timestamp="2026-12-12T23:59:38.091Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/integration/us018-no-edit-move.test.ts" name="tests/integration/us018-no-edit-move.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/auth-logout.test.ts" timestamp="2026-12-12T23:59:38.092Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/unit/auth-logout.test.ts" name="tests/unit/auth-logout.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/auth.service.test.ts" timestamp="2026-12-12T23:59:38.093Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/unit/auth.service.test.ts" name="tests/unit/auth.service.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/books.test.ts" timestamp="2026-12-12T23:59:38.093Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/unit/books.test.ts" name="tests/unit/books.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/me.test.ts" timestamp="2026-12-12T23:59:38.094Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/unit/me.test.ts" name="tests/unit/me.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/password.test.ts" timestamp="2026-12-12T23:59:38.095Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/unit/password.test.ts" name="tests/unit/password.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/session.test.ts" timestamp="2026-12-12T23:59:38.095Z" hostname="4dff721a824b" tests="6" failures="0" errors="0" skipped="0" time="5.345005086">
+        <testcase classname="tests/unit/session.test.ts" name="sessionTimeoutMinutes &gt; falls back to 30 when SESSION_TIMEOUT_MINUTES is unset or not a positive number" time="0.000761625">
+        </testcase>
+        <testcase classname="tests/unit/session.test.ts" name="sessionTimeoutMinutes &gt; reads a configured positive value" time="0.000093416">
+        </testcase>
+        <testcase classname="tests/unit/session.test.ts" name="createSession / findActiveSessionUserId &gt; ac009 finds the account id for a freshly issued, unexpired token" time="2.006704417">
             <system-err>
 DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
 
             </system-err>
+        </testcase>
+        <testcase classname="tests/unit/session.test.ts" name="createSession / findActiveSessionUserId &gt; ac009 treats a missing or unknown token as signed out" time="1.146589626">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/session.test.ts" name="createSession / findActiveSessionUserId &gt; ac009 treats a token past its expiry as signed out" time="1.180610292">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/session.test.ts" name="deleteSession &gt; ac009 removes the session row so it is no longer found" time="1.008606709">
+            <system-err>
+DATABASE_URL is not set: using an in-memory PostgreSQL that keeps nothing.
+
+            </system-err>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/shelves.test.ts" timestamp="2026-12-12T23:59:38.097Z" hostname="4dff721a824b" tests="1" failures="1" errors="0" skipped="0" time="0">
+        <testcase classname="tests/unit/shelves.test.ts" name="tests/unit/shelves.test.ts" time="0">
+            <failure message="Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?" type="Error">
+Error: Failed to load url bcryptjs (resolved id: bcryptjs) in /work/backend/src/services/password.ts. Does the file exist?
+ ❯ loadAndTransform node_modules/vite/dist/node/chunks/dep-BK3b2jBa.js:51969:17
+            </failure>
         </testcase>
     </testsuite>
 </testsuites>

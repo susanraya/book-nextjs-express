@@ -7,20 +7,32 @@
  * API spec; the behaviour does not exist yet.
  */
 import { Router } from "express";
-import { z } from "zod";
 
-import { AuthUser, ErrorResponse, LoginIn, LoginOut, LogoutOut } from "../api-models.js";
+import {
+  AuthUser,
+  BookIn,
+  BookListOut,
+  BookOut,
+  DeleteOut,
+  ErrorResponse,
+  LoginIn,
+  LoginOut,
+  LogoutOut,
+} from "../api-models.js";
 import { revokeSession, signIn, userFromToken } from "../auth/service.js";
 import {
+  bookOwnerId,
   countBooks,
   createBook,
+  deleteBook,
   listBooks,
   maxBooksPerShelf,
   shelfOwnerId,
+  toggleBook,
 } from "../services/books.js";
+import { deleteShelf } from "../services/shelves.js";
 import { ERRORS } from "../errors.js";
-import { registry, stubResponses } from "../openapi.js";
-import { notImplemented } from "../stubs.js";
+import { registry } from "../openapi.js";
 
 export const router = Router();
 
@@ -28,12 +40,6 @@ function bearerToken(req: { header(name: string): string | undefined }): string 
   const header = req.header("authorization") ?? "";
   return header.startsWith("Bearer ") ? header.slice("Bearer ".length) : undefined;
 }
-
-/** The body of POST /shelves/:shelfId/books: a required title and author, each up to 255 characters. */
-const BookIn = z.object({
-  title: z.string().min(1).max(255),
-  author: z.string().min(1).max(255),
-});
 
 /** Sign in with email and password. Returns an opaque session token in the body on success; a wrong email or password returns a single generic message. */
 registry.registerPath({
@@ -142,10 +148,36 @@ registry.registerPath({
   operationId: "delete_shelves_shelfid",
   summary:
     "Delete one of the user's shelves, cascading to its books. A shelf not owned by the user returns 'not found'. The confirmation prompt is handled in the UI.",
-  responses: stubResponses,
+  responses: {
+    200: {
+      description: "Shelf deleted",
+      content: { "application/json": { schema: DeleteOut } },
+    },
+    401: {
+      description: ERRORS.UNAUTHORIZED.message,
+      content: { "application/json": { schema: ErrorResponse } },
+    },
+    404: {
+      description: ERRORS.NOT_FOUND.message,
+      content: { "application/json": { schema: ErrorResponse } },
+    },
+  },
 });
-router.delete("/shelves/:shelfId", (_req, res) => {
-  res.json(notImplemented("DELETE /shelves/:shelfId"));
+router.delete("/shelves/:shelfId", async (req, res) => {
+  const user = await userFromToken(bearerToken(req));
+  if (!user) {
+    res.status(ERRORS.UNAUTHORIZED.status).json({ error: ERRORS.UNAUTHORIZED.message });
+    return;
+  }
+
+  const ownerId = await shelfOwnerId(req.params.shelfId);
+  if (!ownerId || ownerId !== user.id) {
+    res.status(ERRORS.NOT_FOUND.status).json({ error: ERRORS.NOT_FOUND.message });
+    return;
+  }
+
+  await deleteShelf(req.params.shelfId);
+  res.json({ message: "shelf deleted" });
 });
 
 /** List the books on one of the user's shelves, newest-first, each with title, author and read status. An empty shelf returns an empty list. A shelf not owned returns 'not found'. */
@@ -155,7 +187,20 @@ registry.registerPath({
   operationId: "get_shelves_shelfid_books",
   summary:
     "List the books on one of the user's shelves, newest-first, each with title, author and read status. An empty shelf returns an empty list. A shelf not owned returns 'not found'.",
-  responses: stubResponses,
+  responses: {
+    200: {
+      description: "The shelf's books, newest-first",
+      content: { "application/json": { schema: BookListOut } },
+    },
+    401: {
+      description: ERRORS.UNAUTHORIZED.message,
+      content: { "application/json": { schema: ErrorResponse } },
+    },
+    404: {
+      description: ERRORS.NOT_FOUND.message,
+      content: { "application/json": { schema: ErrorResponse } },
+    },
+  },
 });
 router.get("/shelves/:shelfId/books", async (req, res) => {
   const user = await userFromToken(bearerToken(req));
@@ -166,7 +211,7 @@ router.get("/shelves/:shelfId/books", async (req, res) => {
 
   const ownerId = await shelfOwnerId(req.params.shelfId);
   if (!ownerId || ownerId !== user.id) {
-    res.status(404).json({ error: "not found" });
+    res.status(ERRORS.NOT_FOUND.status).json({ error: ERRORS.NOT_FOUND.message });
     return;
   }
 
@@ -181,7 +226,31 @@ registry.registerPath({
   operationId: "post_shelves_shelfid_books",
   summary:
     "Add a not-read book with required title and author (each up to 255 chars) to the user's shelf. Rejects when the shelf is full per MAX_BOOKS_PER_SHELF.",
-  responses: stubResponses,
+  request: {
+    body: { content: { "application/json": { schema: BookIn } } },
+  },
+  responses: {
+    201: {
+      description: "Book added",
+      content: { "application/json": { schema: BookOut } },
+    },
+    400: {
+      description: ERRORS.INVALID_BOOK.message,
+      content: { "application/json": { schema: ErrorResponse } },
+    },
+    401: {
+      description: ERRORS.UNAUTHORIZED.message,
+      content: { "application/json": { schema: ErrorResponse } },
+    },
+    404: {
+      description: ERRORS.NOT_FOUND.message,
+      content: { "application/json": { schema: ErrorResponse } },
+    },
+    409: {
+      description: ERRORS.SHELF_FULL.message,
+      content: { "application/json": { schema: ErrorResponse } },
+    },
+  },
 });
 router.post("/shelves/:shelfId/books", async (req, res) => {
   const user = await userFromToken(bearerToken(req));
@@ -192,19 +261,19 @@ router.post("/shelves/:shelfId/books", async (req, res) => {
 
   const ownerId = await shelfOwnerId(req.params.shelfId);
   if (!ownerId || ownerId !== user.id) {
-    res.status(404).json({ error: "not found" });
+    res.status(ERRORS.NOT_FOUND.status).json({ error: ERRORS.NOT_FOUND.message });
     return;
   }
 
   const parsed = BookIn.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: "title and author are required, up to 255 characters" });
+    res.status(ERRORS.INVALID_BOOK.status).json({ error: ERRORS.INVALID_BOOK.message });
     return;
   }
 
   const existing = await countBooks(req.params.shelfId);
   if (existing >= maxBooksPerShelf()) {
-    res.status(409).json({ error: "this shelf is full" });
+    res.status(ERRORS.SHELF_FULL.status).json({ error: ERRORS.SHELF_FULL.message });
     return;
   }
 
@@ -219,10 +288,40 @@ registry.registerPath({
   path: "/books/:bookId",
   operationId: "patch_books_bookid",
   summary: "Toggle a book's read status. A book not owned by the user returns 'not found'.",
-  responses: stubResponses,
+  responses: {
+    200: {
+      description: "The book, with its read status toggled",
+      content: { "application/json": { schema: BookOut } },
+    },
+    401: {
+      description: ERRORS.UNAUTHORIZED.message,
+      content: { "application/json": { schema: ErrorResponse } },
+    },
+    404: {
+      description: ERRORS.NOT_FOUND.message,
+      content: { "application/json": { schema: ErrorResponse } },
+    },
+  },
 });
-router.patch("/books/:bookId", (_req, res) => {
-  res.json(notImplemented("PATCH /books/:bookId"));
+router.patch("/books/:bookId", async (req, res) => {
+  const user = await userFromToken(bearerToken(req));
+  if (!user) {
+    res.status(ERRORS.UNAUTHORIZED.status).json({ error: ERRORS.UNAUTHORIZED.message });
+    return;
+  }
+
+  const ownerId = await bookOwnerId(req.params.bookId);
+  if (!ownerId || ownerId !== user.id) {
+    res.status(ERRORS.NOT_FOUND.status).json({ error: ERRORS.NOT_FOUND.message });
+    return;
+  }
+
+  const book = await toggleBook(req.params.bookId);
+  if (!book) {
+    res.status(ERRORS.NOT_FOUND.status).json({ error: ERRORS.NOT_FOUND.message });
+    return;
+  }
+  res.json(book);
 });
 
 /** Delete one of the user's books permanently. A book not owned returns 'not found'. The confirmation prompt is handled in the UI. */
@@ -232,8 +331,34 @@ registry.registerPath({
   operationId: "delete_books_bookid",
   summary:
     "Delete one of the user's books permanently. A book not owned returns 'not found'. The confirmation prompt is handled in the UI.",
-  responses: stubResponses,
+  responses: {
+    200: {
+      description: "Book deleted",
+      content: { "application/json": { schema: DeleteOut } },
+    },
+    401: {
+      description: ERRORS.UNAUTHORIZED.message,
+      content: { "application/json": { schema: ErrorResponse } },
+    },
+    404: {
+      description: ERRORS.NOT_FOUND.message,
+      content: { "application/json": { schema: ErrorResponse } },
+    },
+  },
 });
-router.delete("/books/:bookId", (_req, res) => {
-  res.json(notImplemented("DELETE /books/:bookId"));
+router.delete("/books/:bookId", async (req, res) => {
+  const user = await userFromToken(bearerToken(req));
+  if (!user) {
+    res.status(ERRORS.UNAUTHORIZED.status).json({ error: ERRORS.UNAUTHORIZED.message });
+    return;
+  }
+
+  const ownerId = await bookOwnerId(req.params.bookId);
+  if (!ownerId || ownerId !== user.id) {
+    res.status(ERRORS.NOT_FOUND.status).json({ error: ERRORS.NOT_FOUND.message });
+    return;
+  }
+
+  await deleteBook(req.params.bookId);
+  res.json({ message: "book deleted" });
 });

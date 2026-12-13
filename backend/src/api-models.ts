@@ -106,3 +106,49 @@ export const ShelfIn = z
   })
   .openapi("ShelfIn");
 export type ShelfIn = z.infer<typeof ShelfIn>;
+
+/** A book on one of the signed-in user's shelves. */
+export const BookOut = z
+  .object({
+    id: z.string().uuid().openapi({ description: "The book's id" }),
+    title: z.string().openapi({ description: "The book's title", example: "Gone Girl" }),
+    author: z.string().openapi({ description: "The book's author", example: "Gillian Flynn" }),
+    isRead: z.boolean().openapi({ description: "Whether the book has been marked as read" }),
+    createdAt: z
+      .string()
+      .datetime()
+      .openapi({ description: "When the book was added to the shelf" }),
+  })
+  .openapi("BookOut");
+export type BookOut = z.infer<typeof BookOut>;
+
+/** The response of GET /shelves/:shelfId/books: the shelf's books, newest-first. */
+export const BookListOut = z.array(BookOut).openapi("BookListOut");
+export type BookListOut = z.infer<typeof BookListOut>;
+
+/** The body of POST /shelves/:shelfId/books. */
+export const BookIn = z
+  .object({
+    title: z
+      .string()
+      .min(1)
+      .max(255)
+      .openapi({ description: "The book's title, non-empty and up to 255 characters" }),
+    author: z
+      .string()
+      .min(1)
+      .max(255)
+      .openapi({ description: "The book's author, non-empty and up to 255 characters" }),
+  })
+  .openapi("BookIn");
+export type BookIn = z.infer<typeof BookIn>;
+
+/** The response confirming a shelf or a book was deleted. */
+export const DeleteOut = z
+  .object({
+    message: z
+      .string()
+      .openapi({ description: "Confirms the resource was deleted", example: "shelf deleted" }),
+  })
+  .openapi("DeleteOut");
+export type DeleteOut = z.infer<typeof DeleteOut>;
