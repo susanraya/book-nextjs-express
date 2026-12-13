@@ -3,6 +3,21 @@
 > Maintained by QuorQ AI SDLC. Text between `sdlc:auto` markers is regenerated; anything outside them is yours and is kept.
 
 <!-- sdlc:auto:start releases -->
+## 6cdbdad0d586 — 2026-12-13
+
+**Commit:** `6cdbdad`
+
+**Delivered:**
+- US-007: See only my own shelves and books
+- US-008: Other users' shelves and books return 'not found'
+- US-012: Delete a shelf and its books
+- US-013: Add a book to a shelf
+- US-014: Enforce the per-shelf book limit
+- US-015: View a shelf's books newest-first
+- US-016: Toggle a book between read and not-read
+- US-017: Delete a book
+- US-018: Books cannot be edited or moved
+
 ## 2671e1f00bc8 — 2026-12-12
 
 **Commit:** `2671e1f`
